@@ -11,18 +11,16 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
 header{background:#102c46;color:white;padding:20px}
-header h2{margin:0}
 main{max-width:850px;margin:auto;padding:14px}
 .card{background:white;padding:17px;border-radius:12px;margin:14px 0;box-shadow:0 2px 8px #0001}
 input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ccd4df;border-radius:7px;font-size:15px}
-button{padding:12px 15px;border:0;border-radius:7px;background:#1769aa;color:white;font-weight:bold;cursor:pointer}
+button{padding:12px 15px;border:0;border-radius:7px;background:#1769aa;color:white;font-weight:bold}
 .green{background:#16834b}
 .gray{background:#64748b}
 .red{background:#bd3535}
 .whole{width:100%;margin-top:5px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row button{flex:1}
-.opportunity{border:1px solid #dce3eb;padding:14px;border-radius:10px;margin:12px 0}
 .small{font-size:13px;color:#64748b}
 .hidden{display:none}
 a{color:#1266a5}
@@ -30,15 +28,17 @@ label{font-weight:bold;font-size:14px}
 </style>
 </head>
 <body>
+
 <header>
 <h2>🚚 Radar de Cargas</h2>
 <p>Oportunidades de transporte · Montevideo</p>
 </header>
+
 <main>
 <section id="login" class="card">
 <h3>Acceso privado</h3>
 <label>Correo electrónico</label>
-<input id="email" type="email" placeholder="Tu correo electrónico">
+<input id="email" type="email" placeholder="Tu correo">
 <label>Contraseña</label>
 <input id="password" type="password" placeholder="Tu contraseña">
 <button class="whole" onclick="login()">Iniciar sesión</button>
@@ -66,20 +66,20 @@ label{font-weight:bold;font-size:14px}
 <option>LinkedIn</option>
 <option>Otra</option>
 </select>
-<label>Descripción del anuncio</label>
-<textarea id="descripcion" placeholder="Detalles de la oportunidad"></textarea>
+<label>Descripción</label>
+<textarea id="descripcion"></textarea>
 <label>Ubicación</label>
 <input id="ubicacion" value="Montevideo">
 <label>Tipo de carga</label>
-<input id="tipo" placeholder="Mercadería, paquetes, muebles...">
-<label>Peso aproximado (kg)</label>
-<input id="peso" type="number" min="0" placeholder="Peso si se conoce">
+<input id="tipo">
+<label>Peso aproximado en kg</label>
+<input id="peso" type="number" min="0">
 <label>Fecha de publicación</label>
 <input id="fecha" type="date">
-<label>Enlace de la publicación</label>
+<label>Enlace de publicación</label>
 <input id="enlace" type="url" placeholder="https://...">
 <label>Teléfono o WhatsApp</label>
-<input id="telefono" placeholder="Ej. 099123456">
+<input id="telefono" placeholder="099123456">
 <label>Estado</label>
 <select id="estado">
 <option>Nueva</option>
@@ -95,8 +95,7 @@ label{font-weight:bold;font-size:14px}
 
 <div class="card">
 <h3>Buscar oportunidades</h3>
-<input id="search" placeholder="Buscar por título, descripción o ubicación..." oninput="render()">
-<label>Plataforma</label>
+<input id="search" placeholder="Buscar..." oninput="render()">
 <select id="filter" onchange="render()">
 <option value="">Todas las plataformas</option>
 <option>Facebook</option>
@@ -104,7 +103,6 @@ label{font-weight:bold;font-size:14px}
 <option>LinkedIn</option>
 <option>Otra</option>
 </select>
-<label>Estado</label>
 <select id="statusFilter" onchange="render()">
 <option value="">Todos los estados</option>
 <option>Nueva</option>
@@ -119,34 +117,24 @@ label{font-weight:bold;font-size:14px}
 </main>
 
 <script>
-const SUPABASE_URL = "https://jqjxebjhtyjpyscuiitu.supabase.co";
-const SUPABASE_KEY = "PEGA_AQUI_TU_SB_PUBLISHABLE_KEY";
-
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let records = [];
+const SUPABASE_URL="https://jqjxebjhtyjpyscuiitu.supabase.co";
+const SUPABASE_KEY="sb_publishable_kcgEGP1AG5trN2J8wUJQaQ_1Co5nLFU";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let records=[];
 
 async function login(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const msg=document.getElementById("message");
-
- if(!email || !password){
-  msg.textContent="Introduce tu correo y contraseña.";
-  return;
- }
-
+ if(!email||!password){msg.textContent="Completa correo y contraseña.";return;}
  msg.textContent="Verificando acceso...";
  const {data,error}=await db.auth.signInWithPassword({email,password});
-
- if(error){
-  msg.textContent="Error: "+error.message;
-  return;
- }
+ if(error){msg.textContent="Error: "+error.message;return;}
  await checkUser(data.user);
 }
 
 async function checkUser(user){
- if(!user || user.email!=="acielsistema@gmail.com"){
+ if(!user||user.email!=="acielsistema@gmail.com"){
   await db.auth.signOut();
   document.getElementById("message").textContent="Usuario no autorizado.";
   return;
@@ -161,66 +149,39 @@ async function logout(){
  location.reload();
 }
 
-function showForm(){
- document.getElementById("form").classList.remove("hidden");
-}
-
-function hideForm(){
- document.getElementById("form").classList.add("hidden");
-}
+function showForm(){document.getElementById("form").classList.remove("hidden");}
+function hideForm(){document.getElementById("form").classList.add("hidden");}
 
 async function loadRecords(){
- const {data,error}=await db.from("oportunidades")
- .select("*").order("fecha_registro",{ascending:false});
-
- if(error){
-  alert("Error al cargar oportunidades: "+error.message);
-  return;
- }
+ const {data,error}=await db.from("oportunidades").select("*").order("fecha_registro",{ascending:false});
+ if(error){alert("Error al cargar: "+error.message);return;}
  records=data||[];
  render();
 }
 
 async function saveOpportunity(){
  const titulo=document.getElementById("titulo").value.trim();
-
- if(!titulo){
-  alert("Escribe un título.");
-  return;
- }
-
+ if(!titulo){alert("Escribe un título.");return;}
  const phone=document.getElementById("telefono").value.replace(/\D/g,"");
- const whatsapp=phone ? "https://wa.me/598"+phone.replace(/^598/,"") : null;
+ const whatsapp=phone?"https://wa.me/598"+phone.replace(/^598/,""):null;
  const peso=document.getElementById("peso").value;
- const fecha=document.getElementById("fecha").value;
-
  const row={
-  titulo:titulo,
+  titulo,
   plataforma:document.getElementById("plataforma").value,
   descripcion:document.getElementById("descripcion").value,
   ubicacion:document.getElementById("ubicacion").value,
   tipo_carga:document.getElementById("tipo").value,
-  peso_kg:peso ? Number(peso) : null,
-  fecha_publicacion:fecha || null,
-  enlace_publicacion:document.getElementById("enlace").value.trim() || null,
-  telefono:document.getElementById("telefono").value.trim() || null,
+  peso_kg:peso?Number(peso):null,
+  fecha_publicacion:document.getElementById("fecha").value||null,
+  enlace_publicacion:document.getElementById("enlace").value.trim()||null,
+  telefono:document.getElementById("telefono").value.trim()||null,
   enlace_whatsapp:whatsapp,
   estado:document.getElementById("estado").value
  };
-
  const {error}=await db.from("oportunidades").insert(row);
-
- if(error){
-  document.getElementById("formMessage").textContent="Error: "+error.message;
-  return;
- }
-
- document.getElementById("formMessage").textContent="Oportunidad guardada correctamente.";
-
- ["titulo","descripcion","tipo","peso","enlace","telefono","fecha"].forEach(id=>{
-  document.getElementById(id).value="";
- });
-
+ if(error){document.getElementById("formMessage").textContent="Error: "+error.message;return;}
+ document.getElementById("formMessage").textContent="Oportunidad guardada.";
+ ["titulo","descripcion","tipo","peso","fecha","enlace","telefono"].forEach(id=>document.getElementById(id).value="");
  document.getElementById("ubicacion").value="Montevideo";
  document.getElementById("estado").value="Nueva";
  await loadRecords();
@@ -230,118 +191,68 @@ function render(){
  const q=document.getElementById("search").value.toLowerCase();
  const platform=document.getElementById("filter").value;
  const status=document.getElementById("statusFilter").value;
-
  const filtered=records.filter(r=>
-  (!platform || r.plataforma===platform) &&
-  (!status || r.estado===status) &&
+  (!platform||r.plataforma===platform)&&
+  (!status||r.estado===status)&&
   ((r.titulo+" "+(r.descripcion||"")+" "+(r.ubicacion||"")+" "+(r.tipo_carga||"")).toLowerCase().includes(q))
  );
-
- document.getElementById("total").textContent=
- records.length+" oportunidades registradas · "+filtered.length+" mostradas";
-
+ document.getElementById("total").textContent=records.length+" oportunidades registradas · "+filtered.length+" mostradas";
  const container=document.getElementById("opportunities");
  container.innerHTML="";
-
  filtered.forEach(r=>{
   const card=document.createElement("div");
-  card.className="card opportunity";
-
+  card.className="card";
   const title=document.createElement("h3");
   title.textContent=r.titulo;
   card.appendChild(title);
-
   const info=document.createElement("p");
   info.textContent=r.plataforma+" · "+(r.ubicacion||"Sin ubicación")+" · "+r.estado;
   card.appendChild(info);
-
   const desc=document.createElement("p");
   desc.textContent=r.descripcion||"Sin descripción";
   card.appendChild(desc);
-
-  if(r.tipo_carga){
-   const cargo=document.createElement("p");
-   cargo.textContent="Carga: "+r.tipo_carga;
-   card.appendChild(cargo);
-  }
-
-  if(r.peso_kg){
-   const peso=document.createElement("p");
-   peso.textContent="Peso: "+r.peso_kg+" kg";
-   card.appendChild(peso);
-  }
-
-  if(r.fecha_publicacion){
-   const fecha=document.createElement("p");
-   fecha.textContent="Publicado: "+r.fecha_publicacion;
-   card.appendChild(fecha);
-  }
-
-  const links=document.createElement("p");
-
+  if(r.tipo_carga)card.append("Carga: "+r.tipo_carga);
+  if(r.peso_kg)card.append(" · "+r.peso_kg+" kg");
+  const contact=document.createElement("p");
   if(r.enlace_whatsapp){
-   const wa=document.createElement("a");
-   wa.href=r.enlace_whatsapp;
-   wa.target="_blank";
-   wa.rel="noopener";
-   wa.textContent="Contactar por WhatsApp";
-   links.appendChild(wa);
-  }else if(r.enlace_publicacion){
-   const contact=document.createElement("a");
-   contact.href=r.enlace_publicacion;
-   contact.target="_blank";
-   contact.rel="noopener";
-   contact.textContent="Contactar en la publicación";
-   links.appendChild(contact);
-  }else{
-   links.textContent="Contacto no disponible";
-  }
-  card.appendChild(links);
-
-  if(r.enlace_publicacion){
-   const original=document.createElement("p");
    const a=document.createElement("a");
-   a.href=r.enlace_publicacion;
-   a.target="_blank";
-   a.rel="noopener";
-   a.textContent="Ver publicación original";
-   original.appendChild(a);
-   card.appendChild(original);
+   a.href=r.enlace_whatsapp;a.target="_blank";a.textContent="Contactar por WhatsApp";
+   contact.appendChild(a);
+  }else if(r.enlace_publicacion){
+   const a=document.createElement("a");
+   a.href=r.enlace_publicacion;a.target="_blank";a.textContent="Ver publicación para contactar";
+   contact.appendChild(a);
+  }else{contact.textContent="Contacto no disponible";}
+  card.appendChild(contact);
+  if(r.enlace_publicacion){
+   const a=document.createElement("a");
+   a.href=r.enlace_publicacion;a.target="_blank";a.textContent="Ver publicación original";
+   card.appendChild(a);
   }
-
   const select=document.createElement("select");
   ["Nueva","Contactada","Negociando","Contratada","Descartada"].forEach(s=>{
    const o=document.createElement("option");
-   o.value=s;
-   o.textContent=s;
-   o.selected=s===r.estado;
-   select.appendChild(o);
+   o.value=s;o.textContent=s;o.selected=s===r.estado;select.appendChild(o);
   });
   select.onchange=()=>updateStatus(r.id,select.value);
   card.appendChild(select);
-
   const del=document.createElement("button");
-  del.className="red";
-  del.textContent="Eliminar";
-  del.style.marginTop="8px";
+  del.className="red";del.textContent="Eliminar";
   del.onclick=()=>deleteRecord(r.id);
   card.appendChild(del);
-
   container.appendChild(card);
  });
 }
 
 async function updateStatus(id,status){
  const {error}=await db.from("oportunidades").update({estado:status}).eq("id",id);
- if(error)alert("Error: "+error.message);
- else await loadRecords();
+ if(error)alert(error.message);else await loadRecords();
 }
 
 async function deleteRecord(id){
  if(!confirm("¿Eliminar esta oportunidad?"))return;
  const {error}=await db.from("oportunidades").delete().eq("id",id);
- if(error)alert("Error: "+error.message);
- else await loadRecords();
+ if(error)alert(error.message);else await loadRecords();
 }
 
 db.auth.getSession().then(({data})=>{
@@ -349,5 +260,4 @@ db.auth.getSession().then(({data})=>{
 });
 </script>
 </body>
- </html>
- 
+</html>
