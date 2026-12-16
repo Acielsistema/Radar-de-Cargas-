@@ -30,12 +30,10 @@ label{font-weight:bold;font-size:14px}
 </style>
 </head>
 <body>
-
 <header>
 <h2>🚚 Radar de Cargas</h2>
 <p>Oportunidades de transporte · Montevideo</p>
 </header>
-
 <main>
 <section id="login" class="card">
 <h3>Acceso privado</h3>
@@ -59,10 +57,8 @@ label{font-weight:bold;font-size:14px}
 
 <div id="form" class="card hidden">
 <h3>Registrar oportunidad</h3>
-
 <label>Título</label>
 <input id="titulo" placeholder="Ej. Transporte de mercadería">
-
 <label>Plataforma</label>
 <select id="plataforma">
 <option>Facebook</option>
@@ -70,28 +66,20 @@ label{font-weight:bold;font-size:14px}
 <option>LinkedIn</option>
 <option>Otra</option>
 </select>
-
 <label>Descripción del anuncio</label>
 <textarea id="descripcion" placeholder="Detalles de la oportunidad"></textarea>
-
 <label>Ubicación</label>
 <input id="ubicacion" value="Montevideo">
-
 <label>Tipo de carga</label>
 <input id="tipo" placeholder="Mercadería, paquetes, muebles...">
-
 <label>Peso aproximado (kg)</label>
 <input id="peso" type="number" min="0" placeholder="Peso si se conoce">
-
 <label>Fecha de publicación</label>
 <input id="fecha" type="date">
-
 <label>Enlace de la publicación</label>
 <input id="enlace" type="url" placeholder="https://...">
-
 <label>Teléfono o WhatsApp</label>
 <input id="telefono" placeholder="Ej. 099123456">
-
 <label>Estado</label>
 <select id="estado">
 <option>Nueva</option>
@@ -100,7 +88,6 @@ label{font-weight:bold;font-size:14px}
 <option>Contratada</option>
 <option>Descartada</option>
 </select>
-
 <button class="whole green" onclick="saveOpportunity()">Guardar oportunidad</button>
 <button class="whole gray" onclick="hideForm()">Cancelar</button>
 <p id="formMessage" class="small"></p>
@@ -109,7 +96,6 @@ label{font-weight:bold;font-size:14px}
 <div class="card">
 <h3>Buscar oportunidades</h3>
 <input id="search" placeholder="Buscar por título, descripción o ubicación..." oninput="render()">
-
 <label>Plataforma</label>
 <select id="filter" onchange="render()">
 <option value="">Todas las plataformas</option>
@@ -118,7 +104,6 @@ label{font-weight:bold;font-size:14px}
 <option>LinkedIn</option>
 <option>Otra</option>
 </select>
-
 <label>Estado</label>
 <select id="statusFilter" onchange="render()">
 <option value="">Todos los estados</option>
@@ -129,7 +114,6 @@ label{font-weight:bold;font-size:14px}
 <option>Descartada</option>
 </select>
 </div>
-
 <div id="opportunities"></div>
 </section>
 </main>
@@ -152,14 +136,12 @@ async function login(){
  }
 
  msg.textContent="Verificando acceso...";
-
  const {data,error}=await db.auth.signInWithPassword({email,password});
 
  if(error){
   msg.textContent="Error: "+error.message;
   return;
  }
-
  await checkUser(data.user);
 }
 
@@ -169,7 +151,6 @@ async function checkUser(user){
   document.getElementById("message").textContent="Usuario no autorizado.";
   return;
  }
-
  document.getElementById("login").classList.add("hidden");
  document.getElementById("app").classList.remove("hidden");
  await loadRecords();
@@ -196,7 +177,6 @@ async function loadRecords(){
   alert("Error al cargar oportunidades: "+error.message);
   return;
  }
-
  records=data||[];
  render();
 }
@@ -211,7 +191,6 @@ async function saveOpportunity(){
 
  const phone=document.getElementById("telefono").value.replace(/\D/g,"");
  const whatsapp=phone ? "https://wa.me/598"+phone.replace(/^598/,"") : null;
-
  const peso=document.getElementById("peso").value;
  const fecha=document.getElementById("fecha").value;
 
@@ -244,7 +223,6 @@ async function saveOpportunity(){
 
  document.getElementById("ubicacion").value="Montevideo";
  document.getElementById("estado").value="Nueva";
-
  await loadRecords();
 }
 
@@ -318,7 +296,6 @@ function render(){
   }else{
    links.textContent="Contacto no disponible";
   }
-
   card.appendChild(links);
 
   if(r.enlace_publicacion){
@@ -333,7 +310,6 @@ function render(){
   }
 
   const select=document.createElement("select");
-
   ["Nueva","Contactada","Negociando","Contratada","Descartada"].forEach(s=>{
    const o=document.createElement("option");
    o.value=s;
@@ -341,7 +317,6 @@ function render(){
    o.selected=s===r.estado;
    select.appendChild(o);
   });
-
   select.onchange=()=>updateStatus(r.id,select.value);
   card.appendChild(select);
 
@@ -358,16 +333,13 @@ function render(){
 
 async function updateStatus(id,status){
  const {error}=await db.from("oportunidades").update({estado:status}).eq("id",id);
-
- if(error) alert("Error: "+error.message);
+ if(error)alert("Error: "+error.message);
  else await loadRecords();
 }
 
 async function deleteRecord(id){
  if(!confirm("¿Eliminar esta oportunidad?"))return;
-
  const {error}=await db.from("oportunidades").delete().eq("id",id);
-
  if(error)alert("Error: "+error.message);
  else await loadRecords();
 }
@@ -377,5 +349,5 @@ db.auth.getSession().then(({data})=>{
 });
 </script>
 </body>
-  </html>
-
+ </html>
+ 
