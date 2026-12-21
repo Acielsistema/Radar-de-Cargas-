@@ -122,9 +122,10 @@ $('signup').addEventListener('click',async()=>{
 $('search').addEventListener('click',async()=>{
  renderPlatforms();
  if(!currentUser){$('accountStatus').textContent='Inicia sesión antes de buscar y guardar ofertas.';$('accountPanel').scrollIntoView({behavior:'smooth'});return}
+ const active=[...selectedSpecialties];const custom=$('customSpecialties').value.split(',').map(x=>x.trim()).filter(Boolean);const all=[...new Set([...active,...custom])];if(!all.length){$('liveResults').innerHTML='<div class="empty">Selecciona al menos una especialidad o escribe una profesión.</div>';return}
  $('liveResults').innerHTML='<div class="empty">Buscando publicaciones recientes…</div>';
  $('search').disabled=true;
- const active=[...selectedSpecialties];const custom=$('customSpecialties').value.split(',').map(x=>x.trim()).filter(Boolean);const all=[...new Set([...active,...custom])];if(!all.length){$('liveResults').innerHTML='<div class="empty">Selecciona al menos una especialidad o escribe una profesión.</div>';return}const {data,error}=await supabase.functions.invoke('buscar-empleos',{body:{especialidades:all,palabra_clave:$('terms').value.trim(),ubicacion:$('place').value.trim(),experiencia:$('seniority').value}});
+ const {data,error}=await supabase.functions.invoke('buscar-empleos',{body:{especialidades:all,palabra_clave:$('terms').value.trim(),ubicacion:$('place').value.trim(),experiencia:$('seniority').value}});
  $('search').disabled=false;
  if(error){$('liveResults').innerHTML='<div class="empty">No se pudo completar la búsqueda: '+esc(error.message)+'. Comprueba tu sesión e inténtalo otra vez.</div>';return}
  if(data?.error){$('liveResults').innerHTML='<div class="empty">'+esc(data.error)+'</div>';return}
