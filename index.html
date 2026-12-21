@@ -31,7 +31,7 @@ label{font-weight:bold;font-size:14px}
 
 <header>
 <h2>🚚 Radar de Cargas</h2>
-<p>Solo pedidos urgentes de fletes de mercadería · Montevideo</p>
+<p>Encontramos clientes que necesitan contratar un flete urgente · Montevideo</p>
 </header>
 
 <main>
@@ -58,9 +58,9 @@ label{font-weight:bold;font-size:14px}
 </div>
 
 <div id="form" class="card hidden">
-<h3>Registrar pedido urgente de flete</h3><p class="small">Solo solicitudes reales de flete de mercadería con necesidad urgente.</p>
+<h3>Registrar solicitud de cliente que necesita flete</h3><p class="small">Solo pedidos de clientes que necesitan contratar transporte de mercadería.</p>
 <label>Pedido de flete</label>
-<input id="titulo" placeholder="Ej. Necesito camioneta para llevar mercadería hoy" required>
+<input id="titulo" placeholder="Ej. Necesito un flete para trasladar mercadería hoy" required>
 <label>Plataforma</label>
 <select id="plataforma">
 <option>Facebook</option>
@@ -83,7 +83,7 @@ label{font-weight:bold;font-size:14px}
 <label>Teléfono o WhatsApp</label>
 <input id="telefono" placeholder="099123456">
 <label>Confirmación</label>
-<label><input id="confirmUrgente" type="checkbox" style="width:auto"> Confirmo que es un pedido urgente de flete de mercadería</label>
+<label><input id="confirmUrgente" type="checkbox" style="width:auto"> Confirmo que es un cliente que necesita contratar un flete urgente</label>
 <label>Estado</label>
 <select id="estado">
 <option>Nueva</option>
@@ -98,7 +98,7 @@ label{font-weight:bold;font-size:14px}
 </div>
 
 <div class="card">
-<h3>Pedidos urgentes de fletes</h3><p class="small">Solo se muestran solicitudes que indiquen urgencia y transporte de mercadería.</p>
+<h3>Clientes que necesitan un flete</h3><p class="small">Solo se muestran clientes que solicitan un flete; se excluyen fleteros ofreciendo sus servicios.</p>
 <input id="search" placeholder="Buscar..." oninput="render()">
 <select id="filter" onchange="render()">
 <option value="">Todas las plataformas</option>
@@ -180,13 +180,16 @@ async function saveOpportunity(){
  let titulo=document.getElementById("titulo").value.trim();
  const descripcion=document.getElementById("descripcion").value.trim();
  const texto=(titulo+" "+descripcion).toLowerCase();
- const urgente=/urgente|hoy|ahora|inmediato|inmediata|para ya|lo antes posible|cuanto antes|emergencia/.test(texto);
- const flete=/flete|fletero|camioneta|camion|transporte de mercaderia|traslado de mercaderia|trasladar mercaderia|transportar mercaderia|carga pesada|carga general|busco transporte|busco flete|necesito transportar/.test(texto);
- const excluido=/cadeteria|delivery|reparto|repartidor|documentos|paqueteria|mensajeria|chofer|conductor|oferta laboral/.test(texto);
+ const normalizado=texto.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+ const urgente=/urgente|hoy|ahora|inmediato|inmediata|para ya|lo antes posible|cuanto antes|emergencia/.test(normalizado);
+ const flete=/flete|transporte|camioneta|camion|traslado|trasladar|transportar/.test(normalizado);
+ const clienteBusca=/necesito|necesitamos|busco|buscamos|preciso|precisamos|se necesita|se busca|requiero|contratar|alguien que|quien me puede/.test(normalizado);
+ const ofrece=/ofrezco|ofrecemos|realizo|realizamos|hago fletes|hacemos fletes|servicio de flete|servicios de flete|fletes disponibles|fletero disponible|camioneta disponible|transporte propio|a las ordenes/.test(normalizado);
+ const excluido=/cadeteria|delivery|reparto|repartidor|documentos|paqueteria|mensajeria|chofer|conductor|oferta laboral/.test(normalizado);
  if(!titulo){alert("Describe el pedido de flete.");return;}
  if(!document.getElementById("confirmUrgente").checked){alert("Confirma que es un pedido urgente de flete.");return;}
  if(!urgente){alert("Debe mencionar urgencia: hoy, ahora, urgente, inmediato o cuanto antes.");return;}
- if(!flete||excluido){alert("Solo se admiten pedidos urgentes de flete de mercadería.");return;}
+ if(!clienteBusca||!flete||ofrece||excluido){alert("Solo se admiten publicaciones de clientes que necesitan contratar un flete. No se admiten fleteros ofreciendo servicios.");return;}
  if(!titulo.startsWith("URGENTE | "))titulo="URGENTE | "+titulo;
  const phone=document.getElementById("telefono").value.replace(/\D/g,"");
  const whatsapp=phone?"https://wa.me/598"+phone.replace(/^598/,""):null;
@@ -220,10 +223,13 @@ function render(){
  const status=document.getElementById("statusFilter").value;
  const filtered=records.filter(r=>{
   const t=(r.titulo+" "+(r.descripcion||"")+" "+(r.tipo_carga||"")).toLowerCase();
-  const urgente=/urgente|hoy|ahora|inmediato|inmediata|para ya|lo antes posible|cuanto antes|emergencia/.test(t);
-  const flete=/flete|fletero|camioneta|camion|transporte de mercaderia|traslado de mercaderia|trasladar mercaderia|transportar mercaderia|carga pesada|carga general|busco transporte|busco flete|necesito transportar/.test(t);
-  const excluido=/cadeteria|delivery|reparto|repartidor|documentos|paqueteria|mensajeria|chofer|conductor|oferta laboral/.test(t);
-  return urgente&&flete&&!excluido&&(!platform||r.plataforma===platform)&&(!status||r.estado===status)&&t.includes(q);
+  const normalizado=t.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+  const urgente=/urgente|hoy|ahora|inmediato|inmediata|para ya|lo antes posible|cuanto antes|emergencia/.test(normalizado);
+  const flete=/flete|transporte|camioneta|camion|traslado|trasladar|transportar/.test(normalizado);
+  const clienteBusca=/necesito|necesitamos|busco|buscamos|preciso|precisamos|se necesita|se busca|requiero|contratar|alguien que|quien me puede/.test(normalizado);
+  const ofrece=/ofrezco|ofrecemos|realizo|realizamos|hago fletes|hacemos fletes|servicio de flete|servicios de flete|fletes disponibles|fletero disponible|camioneta disponible|transporte propio|a las ordenes/.test(normalizado);
+  const excluido=/cadeteria|delivery|reparto|repartidor|documentos|paqueteria|mensajeria|chofer|conductor|oferta laboral/.test(normalizado);
+  return urgente&&clienteBusca&&flete&&!ofrece&&!excluido&&(!platform||r.plataforma===platform)&&(!status||r.estado===status)&&t.includes(q);
  });
  document.getElementById("total").textContent=filtered.length+" pedidos urgentes de fletes";
  const container=document.getElementById("opportunities");
