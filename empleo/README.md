@@ -1,16 +1,29 @@
 # Radar de Empleo - Comercio Exterior
 
-PWA independiente publicada dentro de la ruta /empleo/ del sitio GitHub Pages del proyecto.
+Aplicación PWA independiente alojada en la ruta `/empleo/` del repositorio.
 
-## Alcance de esta primera versión
+## Funciones implementadas
 - Interfaz móvil instalable.
-- Búsquedas preparadas para portales de empleo y Google/Bing.
-- Especialidades de comercio exterior, importaciones, exportaciones, aduana, logística internacional y supply chain.
-- Filtros por ubicación y seniority.
-- Guardado local de enlaces de ofertas en el dispositivo.
+- Inicio de sesión con Supabase Auth (el usuario introduce su contraseña directamente en la app; nunca debe compartirla por chat).
+- Búsqueda de vacantes recientes mediante una función de Supabase Edge Functions.
+- Resultados guardados en la tabla `public.empleo_ofertas`, vinculados al usuario autenticado.
+- Deduplicación por usuario y URL.
+- Puntaje orientativo de coincidencia, estado de seguimiento y enlace a la publicación.
+- Fuentes manuales de búsqueda: LinkedIn, Buscojobs, Computrabajo, Indeed, Gallito, Advice, Manpower, Smart Talent y Uruguay Concursa.
+- Guardado manual de ofertas y opción de marcar una oferta como postulada.
 
-## Limitación importante
-Esta versión abre búsquedas públicas en los portales; no extrae ni agrega automáticamente resultados de sitios externos. Para un agregador real con fichas de ofertas, deduplicación, fechas, alertas y actualización programada se necesita conectar un backend de búsqueda (API/proveedor), almacenamiento y un proceso programado. No se deben solicitar ni almacenar contraseñas de portales.
+## Backend
+- Proyecto Supabase: `jqjxebjhtyjpyscuiitu` (proyecto Radar).
+- Edge Function: `buscar-empleos` (JWT requerido).
+- La función consulta Google Noticias RSS con términos de comercio exterior, importaciones, exportaciones, aduana y logística internacional en Uruguay, y guarda resultados que superan el filtro de relevancia.
+- La tabla tiene RLS: cada usuario solo puede leer, insertar, modificar y borrar sus propias ofertas.
+
+## Limitaciones
+- La búsqueda automática actual usa Google Noticias RSS; no equivale a cobertura exhaustiva de LinkedIn, Buscojobs, Computrabajo u otros portales.
+- Los resultados indexados pueden estar desactualizados o no confirmar que la vacante siga abierta. Verifica siempre la publicación original.
+- No se consultan grupos privados ni páginas que requieran iniciar sesión.
+- La primera búsqueda automática desde la app requiere iniciar sesión con una cuenta ya creada en Supabase Auth.
 
 ## Publicación
-GitHub Pages del repositorio: https://acielsistema.github.io/Radar-de-Cargas-/empleo/
+Ruta prevista de GitHub Pages: https://acielsistema.github.io/Radar-de-Cargas-/empleo/
+La disponibilidad pública de esta URL debe comprobarse en GitHub Pages.
