@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#101b2d"><meta name="description" content="Radar de oportunidades laborales en comercio exterior en Montevideo.">
+<meta name="theme-color" content="#101b2d"><meta name="description" content="Radar de empleo para todas las profesiones en Uruguay.">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Radar de Empleo · Todas las profesiones</title>
 <style>
@@ -14,7 +14,7 @@ main{max-width:900px;margin:auto;padding:22px 16px 60px}.top{display:flex;align-
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;background:var(--mint);color:#08241f;border:0;border-radius:11px;padding:12px 15px;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer}.btn.secondary{background:#213650;color:var(--txt);border:1px solid #3b5471}.btn.full{width:100%;margin-top:14px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 0 0}
 .platforms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.platform{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:var(--txt);display:block}.platform b{display:block;font-size:13px}.platform small{color:var(--muted);font-size:11px}.platform:active{border-color:var(--mint)}
 .results{display:grid;gap:9px}.result{padding:13px;background:var(--panel2);border:1px solid var(--line);border-radius:12px}.result strong{display:block;font-size:14px}.result p{font-size:12px;color:var(--muted);margin:5px 0 10px}.result a{color:var(--mint);font-size:12px;font-weight:700;text-decoration:none}textarea{width:100%;min-height:120px;background:#0b1525;color:var(--txt);border:1px solid #344861;border-radius:10px;padding:12px;font:inherit;resize:vertical}
-.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 11px;border-radius:30px}.tab.active{background:#1e3b50;color:var(--mint);border-color:#3b806f}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.specialty-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.specialty-option{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:12px;color:var(--txt)}.specialty-option input{width:auto;accent-color:var(--mint)}.tab{border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 11px;border-radius:30px}.tab.active{background:#1e3b50;color:var(--mint);border-color:#3b806f}
 .saved-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.saved-item:last-child{border:0}.saved-item a{color:var(--mint);font-size:12px}.empty{color:var(--muted);font-size:13px;padding:8px 0}
 footer{color:var(--muted);font-size:11px;text-align:center;margin-top:26px;line-height:1.6}
 main{width:100%;max-width:760px;margin:0 auto;padding:16px 12px 40px;overflow-x:hidden}
@@ -23,14 +23,14 @@ main{width:100%;max-width:760px;margin:0 auto;padding:16px 12px 40px;overflow-x:
 .hero h2{font-size:clamp(20px,5vw,24px)}
 .result,.platform,.saved-item{overflow-wrap:anywhere}
 .result a,.result button{margin:5px 5px 0 0}
-@media(max-width:600px){main{padding:12px 10px 32px}.row{grid-template-columns:minmax(0,1fr)}.panel{padding:13px;border-radius:14px;margin:10px 0}.hero{padding:15px;border-radius:15px}.platforms{grid-template-columns:repeat(2,minmax(0,1fr))}.btn{font-size:13px;padding:11px 10px;white-space:normal}.top h1{font-size:19px}.result{min-width:0}.result a{overflow-wrap:anywhere}}
+@media(max-width:600px){.specialty-grid{grid-template-columns:minmax(0,1fr)}main{padding:12px 10px 32px}.row{grid-template-columns:minmax(0,1fr)}.panel{padding:13px;border-radius:14px;margin:10px 0}.hero{padding:15px;border-radius:15px}.platforms{grid-template-columns:repeat(2,minmax(0,1fr))}.btn{font-size:13px;padding:11px 10px;white-space:normal}.top h1{font-size:19px}.result{min-width:0}.result a{overflow-wrap:anywhere}}
 @media(min-width:650px){.platforms{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body><main>
 <header class="top"><img class="logo" src="./icon.svg" alt=""><div><div class="eyebrow">RADAR PROFESIONAL</div><h1>Radar de Empleo</h1></div></header>
 <p class="sub">Todas las profesiones · Uruguay</p>
-<section class="hero"><h2>Tu próxima oportunidad empieza aquí.</h2><p>Busca cargos de comercio exterior aunque la empresa utilice otro nombre para el puesto. Accede a las publicaciones originales y postúlate desde la plataforma de origen.</p><div class="chips"><span class="chip">Importaciones</span><span class="chip">Exportaciones</span><span class="chip">Aduana</span><span class="chip">Logística internacional</span><span class="chip">Compras internacionales</span></div></section>
+<section class="hero"><h2>Tu próxima oportunidad empieza aquí.</h2><p>Una sola aplicación para profesionales de todas las áreas. Selecciona una o varias especialidades, compara ofertas y accede a las publicaciones originales para postularte.</p><div class="chips"><span class="chip">Salud</span><span class="chip">Ingeniería</span><span class="chip">Administración</span><span class="chip">Tecnología</span><span class="chip">Comercio exterior</span><span class="chip">Educación</span></div></section>
 <section class="panel" id="accountPanel"><h3>Tu cuenta personal</h3>
 <p class="hint" id="accountStatus">Entra con tu correo o crea una cuenta gratuita para guardar tus datos de forma privada.</p>
 <label class="field" for="email">Correo</label><input id="email" type="email" value="" placeholder="tu correo electrónico" autocomplete="username">
@@ -44,12 +44,12 @@ main{width:100%;max-width:760px;margin:0 auto;padding:16px 12px 40px;overflow-x:
 <button class="btn secondary full" id="uploadCv">Agregar currículum</button>
 <p class="hint" id="cvStatus">Inicia sesión para guardar tu archivo de forma privada.</p>
 </section><section class="panel"><h3>Configurar búsqueda</h3>
-<label class="field" for="terms">Cargo o palabra clave</label><input id="terms" value="analista comercio exterior" placeholder="Ej. analista de importaciones">
+<label class="field" for="terms">Cargo o palabra clave adicional (opcional)</label><input id="terms" value="" placeholder="Ej. jefe de servicio, médico de guardia, programador">
 <div class="row"><div><label class="field" for="place">Ubicación</label><input id="place" value="Montevideo, Uruguay"></div><div><label class="field" for="seniority">Experiencia</label><select id="seniority"><option value="">Todos los niveles</option><option>Junior</option><option>Sin experiencia</option><option>Semi senior</option><option>Senior</option></select></div></div>
 <button class="btn full" id="search">⌕ Buscar ofertas públicas recientes</button>
 <p class="hint">La búsqueda automática consulta publicaciones públicas indexadas. También puedes explorar cada portal desde los enlaces de abajo; confirma siempre la vigencia en la fuente original.</p>
 </section>
-<section class="panel"><h3>Buscar por especialidad</h3><div class="tabs" id="specialties"></div></section>
+<section class="panel"><h3>Mis especialidades</h3><p class="hint">Marca una o varias áreas. Cada persona puede configurar su propio perfil.</p><div class="specialty-grid" id="specialties"></div><label class="field" for="customSpecialties">Otras profesiones o especialidades (separa con coma)</label><input id="customSpecialties" placeholder="Ej. Médico cardiólogo, técnico electricista"><button class="btn secondary full" id="saveProfile">Guardar mis especialidades</button><p class="hint" id="profileStatus">Tus preferencias se guardan en tu cuenta.</p></section>
 <section class="panel"><h3>Fuentes de empleo</h3><div class="platforms" id="platforms"></div></section>
 <section class="panel"><h3>Ofertas encontradas automáticamente</h3><div id="liveResults" class="results"><div class="empty">Inicia sesión y pulsa Buscar para consultar nuevas ofertas.</div></div></section>
 <section class="panel"><h3>Mis ofertas guardadas <span id="count" style="color:var(--mint)">(0)</span></h3><div id="saved" class="results"><div class="empty">Todavía no guardaste ofertas. Guarda aquí los enlaces que quieras revisar.</div></div></section>
@@ -72,7 +72,8 @@ const sources=[
 ['Google · todas las webs','Google',''],
 ['Bing · todas las webs','Bing','']
 ];
-const specialties=['Analista de comercio exterior','Analista de importaciones','Analista de exportaciones','Asistente de comercio exterior','Operador de comercio internacional','Analista de logística internacional','Compras internacionales','Documentación aduanera','Supply chain e importaciones','Despachante / auxiliar de aduana'];
+const specialties=['Comercio exterior y aduanas','Logística y transporte','Medicina y salud','Enfermería','Odontología','Administración','Contabilidad y finanzas','Informática y programación','Análisis de datos','Ingeniería','Educación y docencia','Derecho','Recursos humanos','Ventas y comercial','Compras y abastecimiento','Marketing y comunicación','Atención al cliente','Construcción y arquitectura','Mantenimiento y electricidad','Gastronomía y hotelería','Diseño y creatividad','Seguridad y prevención'];
+let selectedSpecialties=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let currentUser=null, offers=[], cvPath=null, cvFileName='';
@@ -94,7 +95,7 @@ async function refreshSession(){
  $('accountStatus').textContent=currentUser?'Sesión activa: '+currentUser.email+' · Ofertas sincronizadas en la nube.':'Inicia sesión para guardar tus ofertas en Supabase y sincronizarlas.';
  $('login').style.display=currentUser?'none':'block';$('signup').style.display=currentUser?'none':'block';$('logout').style.display=currentUser?'block':'none';
  $('password').style.display=currentUser?'none':'block';
- if(currentUser){await loadOffers();await loadCv()}
+ if(currentUser){await loadOffers();await loadCv();await loadProfile()}
 }
 $('login').addEventListener('click',async()=>{
  const email=$('email').value.trim(),password=$('password').value;
@@ -123,16 +124,19 @@ $('search').addEventListener('click',async()=>{
  if(!currentUser){$('accountStatus').textContent='Inicia sesión antes de buscar y guardar ofertas.';$('accountPanel').scrollIntoView({behavior:'smooth'});return}
  $('liveResults').innerHTML='<div class="empty">Buscando publicaciones recientes…</div>';
  $('search').disabled=true;
- const {data,error}=await supabase.functions.invoke('buscar-empleos',{body:{}});
+ const active=[...selectedSpecialties];const custom=$('customSpecialties').value.split(',').map(x=>x.trim()).filter(Boolean);const all=[...new Set([...active,...custom])];if(!all.length){$('liveResults').innerHTML='<div class="empty">Selecciona al menos una especialidad o escribe una profesión.</div>';return}const {data,error}=await supabase.functions.invoke('buscar-empleos',{body:{especialidades:all,palabra_clave:$('terms').value.trim(),ubicacion:$('place').value.trim(),experiencia:$('seniority').value}});
  $('search').disabled=false;
  if(error){$('liveResults').innerHTML='<div class="empty">No se pudo completar la búsqueda: '+esc(error.message)+'. Comprueba tu sesión e inténtalo otra vez.</div>';return}
  if(data?.error){$('liveResults').innerHTML='<div class="empty">'+esc(data.error)+'</div>';return}
  await loadOffers();
  $('liveResults').scrollIntoView({behavior:'smooth',block:'start'});
- if(data?.mensaje)$('accountStatus').textContent=data.mensaje+' · '+(data.encontrados||0)+' nuevas encontradas.';
+ if(data?.mensaje)$('accountStatus').textContent=data.mensaje+' · '+(data.encontrados||0)+' nuevas encontradas.';if(data?.nota)$('profileStatus').textContent=data.nota;
 });
-$('specialties').innerHTML=specialties.map((s,i)=>'<button class="tab '+(!i?'active':'')+'" type="button">'+s+'</button>').join('');
-$('specialties').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));e.target.classList.add('active');$('terms').value=e.target.textContent;renderPlatforms()});
+function renderSpecialties(){ $('specialties').innerHTML=specialties.map((s,i)=>'<label class="specialty-option"><input type="checkbox" value="'+esc(s)+'" '+(selectedSpecialties.includes(s)?'checked':'')+'> '+esc(s)+'</label>').join(''); }
+$('specialties').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;const v=e.target.value;selectedSpecialties=e.target.checked?[...new Set([...selectedSpecialties,v])]:selectedSpecialties.filter(x=>x!==v)});
+async function loadProfile(){if(!currentUser)return;const {data,error}=await supabase.from('empleo_perfiles').select('*').eq('user_id',currentUser.id).maybeSingle();if(error){$('profileStatus').textContent='No se pudo cargar el perfil: '+error.message;return}if(data){selectedSpecialties=data.especialidades||[];$('place').value=data.ubicacion||'Montevideo, Uruguay';$('seniority').value=data.experiencia||'';const known=selectedSpecialties.filter(x=>specialties.includes(x));const custom=selectedSpecialties.filter(x=>!specialties.includes(x));selectedSpecialties=known;$('customSpecialties').value=custom.join(', ');renderSpecialties();$('profileStatus').textContent='Perfil cargado. Tus especialidades están guardadas.'}}
+$('saveProfile').addEventListener('click',async()=>{if(!currentUser){$('profileStatus').textContent='Inicia sesión para guardar tus especialidades.';return}const custom=$('customSpecialties').value.split(',').map(x=>x.trim()).filter(Boolean);const all=[...new Set([...selectedSpecialties,...custom])];if(!all.length){$('profileStatus').textContent='Selecciona al menos una especialidad.';return}const {error}=await supabase.from('empleo_perfiles').upsert({user_id:currentUser.id,especialidades:all,ubicacion:$('place').value.trim()||'Uruguay',experiencia:$('seniority').value,actualizado_en:new Date().toISOString()},{onConflict:'user_id'});$('profileStatus').textContent=error?'No se pudo guardar: '+error.message:'Especialidades guardadas en tu cuenta.';});
+renderSpecialties();
 ['terms','place','seniority'].forEach(id=>$(id).addEventListener('input',renderPlatforms));
 $('save').addEventListener('click',async()=>{
  let title=$('jobtitle').value.trim(),url=$('joburl').value.trim();
