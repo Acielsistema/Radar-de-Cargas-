@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071a35"/><stop offset="1" stop-color="#123f78"/></linearGradient>
+ <linearGradient id="van" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9db9d8"/></linearGradient>
+ <linearGradient id="pin" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff5555"/><stop offset="1" stop-color="#b90020"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<g fill="none" stroke="#13c7ff" stroke-width="10" opacity=".9">
+ <circle cx="260" cy="218" r="168"/><circle cx="260" cy="218" r="120"/><circle cx="260" cy="218" r="70"/>
+ <path d="M92 218h336M260 50v336"/>
+</g>
+<path d="M260 218 389 91" stroke="#9aff55" stroke-width="13" stroke-linecap="round"/>
+<circle cx="260" cy="218" r="13" fill="#a7ff72"/>
+<path d="M377 79c-37 0-67 30-67 67 0 52 67 119 67 119s67-67 67-119c0-37-30-67-67-67z" fill="url(#pin)" stroke="#ffb3b3" stroke-width="5"/>
+<circle cx="377" cy="146" r="23" fill="#fff"/>
+<g transform="translate(55 220)">
+ <path d="M20 65h203l42 44v86H20z" fill="url(#van)" stroke="#dcecff" stroke-width="7" stroke-linejoin="round"/>
+ <path d="M223 65h80l54 61v69H265v-86z" fill="url(#van)" stroke="#dcecff" stroke-width="7" stroke-linejoin="round"/>
+ <path d="M245 81h52l38 43h-90z" fill="#15395d"/>
+ <path d="M20 153h337v27H20z" fill="#13243b"/>
+ <circle cx="91" cy="195" r="29" fill="#08172b" stroke="#d6e7f8" stroke-width="8"/><circle cx="91" cy="195" r="10" fill="#7f9ab8"/>
+ <circle cx="294" cy="195" r="29" fill="#08172b" stroke="#d6e7f8" stroke-width="8"/><circle cx="294" cy="195" r="10" fill="#7f9ab8"/>
+</g>
+<path d="M57 443h398" stroke="#ffcf27" stroke-width="12" stroke-linecap="round"/>
+<text x="256" y="475" font-family="Arial,sans-serif" font-size="31" font-weight="800" text-anchor="middle" fill="#fff">RADAR DE CARGAS</text>
+</svg>
