@@ -42,14 +42,14 @@ main{width:100%;max-width:760px;margin:0 auto;padding:16px 12px 40px;overflow-x:
 <label class="field" for="cvFile">Seleccionar archivo (PDF, DOC o DOCX; máximo 8 MB)</label>
 <input id="cvFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
 <button class="btn secondary full" id="uploadCv">Agregar currículum</button>
-<p class="hint" id="cvStatus">Inicia sesión para guardar tu archivo de forma privada.</p>
+<p class="hint" id="cvStatus">Inicia sesión para guardar tu archivo de forma privada.</p><div class="result" style="margin-top:12px"><strong>Áreas profesionales detectadas</strong><p id="detectedStatus">Al cargar tu currículum, identificaremos automáticamente los empleos compatibles.</p><div id="detectedAreas" class="chips"></div></div>
 </section><section class="panel"><h3>Configurar búsqueda</h3>
 <label class="field" for="terms">Cargo o palabra clave adicional (opcional)</label><input id="terms" value="" placeholder="Ej. jefe de servicio, médico de guardia, programador">
 <div class="row"><div><label class="field" for="place">Ubicación</label><input id="place" value="Montevideo, Uruguay"></div><div><label class="field" for="seniority">Experiencia</label><select id="seniority"><option value="">Todos los niveles</option><option>Junior</option><option>Sin experiencia</option><option>Semi senior</option><option>Senior</option></select></div></div>
 <button class="btn full" id="search">⌕ Buscar ofertas públicas recientes</button>
 <p class="hint">La búsqueda automática consulta Finder.work y reúne publicaciones de distintas fuentes. Los enlaces de abajo abren búsquedas individuales en cada portal.</p>
 </section>
-<section class="panel"><h3>Mis especialidades</h3><p class="hint">Marca una o varias áreas. Cada persona puede configurar su propio perfil.</p><div class="specialty-grid" id="specialties"></div><label class="field" for="customSpecialties">Otras profesiones o especialidades (separa con coma)</label><input id="customSpecialties" placeholder="Ej. Médico cardiólogo, técnico electricista"><button class="btn secondary full" id="saveProfile">Guardar mis especialidades</button><p class="hint" id="profileStatus">Tus preferencias se guardan en tu cuenta.</p></section>
+
 <section class="panel" id="questionPanel"><h3>Compatibilidad y datos que faltan</h3><p class="hint">Selecciona una oferta para comparar sus requisitos con el texto de tu currículum. Solo se preguntará por requisitos detectados que no aparezcan en el documento. El archivo se procesa en tu navegador.</p><div id="questionStatus" class="empty">Agrega tu currículum y ejecuta una búsqueda para analizar ofertas.</div><div id="questions"></div></section>
 <section class="panel"><h3>Fuentes de empleo</h3><div class="platforms" id="platforms"></div></section>
 <section class="panel"><h3>Ofertas encontradas automáticamente</h3><div id="liveResults" class="results"><div class="empty">Selecciona una profesión y pulsa Buscar. No necesitas iniciar sesión para buscar.</div></div></section>
@@ -75,8 +75,29 @@ const sources=[
 ['Uruguay Concursa','uruguayconcursa.gub.uy','concursa'],
 ['Finder.work','uy.finder.work','finder']
 ];
-const specialties=['Comercio exterior y aduanas','Logística y transporte','Medicina y salud','Enfermería','Odontología','Administración','Contabilidad y finanzas','Informática y programación','Análisis de datos','Ingeniería','Educación y docencia','Derecho','Recursos humanos','Ventas y comercial','Compras y abastecimiento','Marketing y comunicación','Atención al cliente','Construcción y arquitectura','Mantenimiento y electricidad','Gastronomía y hotelería','Diseño y creatividad','Seguridad y prevención'];
-let selectedSpecialties=[];
+const specialtyRules=[
+{name:'Comercio exterior y aduanas',terms:['comercio exterior','importacion','exportacion','aduana','despacho aduanero','incoterms','documentacion de embarque','operaciones portuarias']},
+{name:'Logística y transporte',terms:['logistica','transporte','distribucion','deposito','almacenamiento','cadena de suministro','supply chain','inventario','flota']},
+{name:'Administración y operaciones',terms:['administracion','administrativo','gestion administrativa','operaciones','facturacion','proveedores','documentacion']},
+{name:'Compras y abastecimiento',terms:['compras','abastecimiento','aprovisionamiento','procurement']},
+{name:'Contabilidad y finanzas',terms:['contabilidad','contable','finanzas','tesoreria','conciliacion','impuestos']},
+{name:'Informática y programación',terms:['programacion','desarrollo de software','javascript','python','java','desarrollador','informatica','sistemas','bases de datos']},
+{name:'Análisis de datos',terms:['analisis de datos','data analysis','power bi','sql','excel avanzado','dashboard','estadistica','business intelligence']},
+{name:'Ingeniería',terms:['ingeniero','ingenieria','procesos industriales','mantenimiento industrial','calidad','produccion']},
+{name:'Medicina y salud',terms:['medico','medicina','doctor en medicina','especialista medico','clinica','salud']},
+{name:'Enfermería',terms:['enfermeria','enfermero','enfermera']},{name:'Odontología',terms:['odontologia','odontologo','odontologa','dentista']},
+{name:'Educación y docencia',terms:['docente','profesor','maestro','educacion','pedagogia','enseñanza']},
+{name:'Recursos humanos',terms:['recursos humanos','seleccion de personal','reclutamiento','liquidacion de sueldos']},
+{name:'Ventas y comercial',terms:['ventas','comercial','vendedor','ejecutivo de cuentas','atencion comercial']},
+{name:'Marketing y comunicación',terms:['marketing','publicidad','comunicacion','redes sociales','community manager','seo']},
+{name:'Derecho',terms:['abogado','derecho','juridico','escribano','procurador']},
+{name:'Construcción y arquitectura',terms:['construccion','arquitectura','arquitecto','obra','autocad']},
+{name:'Mantenimiento y electricidad',terms:['electricidad','electricista','mantenimiento','electromecanica','refrigeracion']},
+{name:'Gastronomía y hotelería',terms:['gastronomia','cocina','chef','hotel','hoteleria']},
+{name:'Diseño y creatividad',terms:['diseño grafico','diseñador','illustrator','photoshop','ux','ui']},
+{name:'Seguridad y prevención',terms:['seguridad laboral','prevencion de riesgos','salud ocupacional','seguridad e higiene']}
+];
+let detectedSpecialties=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let currentUser=null, offers=[], cvPath=null, cvFileName='', cvText="", activeQuestionOffer=null;
@@ -136,13 +157,8 @@ $('signup').addEventListener('click',async()=>{
 });
 $('search').addEventListener('click',async()=> {
  renderPlatforms();
- const active=[...selectedSpecialties];
- const custom=$('customSpecialties').value.split(',').map(x=>x.trim()).filter(Boolean);
- const all=[...new Set([...active,...custom])];
- if(!all.length){
-  $('liveResults').innerHTML='<div class="empty">Selecciona una profesión o escribe el nombre del cargo.</div>';
-  return;
- }
+ const all=[...detectedSpecialties];
+ if(!cvText||!all.length){$('liveResults').innerHTML='<div class="empty">Primero agrega tu currículum. La aplicación detectará automáticamente tus áreas profesionales.</div>';$('cvPanel').scrollIntoView({behavior:'smooth',block:'start'});return;}
  $('search').disabled=true;
  $('search').textContent='Buscando…';
  $('liveResults').innerHTML='<div class="empty">Buscando ofertas recientes…</div>';
@@ -156,13 +172,13 @@ $('search').addEventListener('click',async()=> {
  offers=data.ofertas||[];
  drawOffers();
  $('accountStatus').textContent=data.mensaje||'Búsqueda terminada.';
- $('profileStatus').textContent=data.nota||'Abre cada publicación para confirmar los detalles.';
+ $('detectedStatus').textContent=data.nota||'Abre cada publicación para confirmar los detalles.';
  $('liveResults').scrollIntoView({behavior:'smooth',block:'start'});
 });
-function renderSpecialties(){ $('specialties').innerHTML=specialties.map((s,i)=>'<label class="specialty-option"><input type="checkbox" value="'+esc(s)+'" '+(selectedSpecialties.includes(s)?'checked':'')+'> '+esc(s)+'</label>').join(''); }
-$('specialties').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;const v=e.target.value;selectedSpecialties=e.target.checked?[...new Set([...selectedSpecialties,v])]:selectedSpecialties.filter(x=>x!==v)});
-async function loadProfile(){if(!currentUser)return;const {data,error}=await supabase.from('empleo_perfiles').select('*').eq('user_id',currentUser.id).maybeSingle();if(error){$('profileStatus').textContent='No se pudo cargar el perfil: '+error.message;return}if(data){selectedSpecialties=data.especialidades||[];$('place').value=data.ubicacion||'Montevideo, Uruguay';$('seniority').value=data.experiencia||'';const known=selectedSpecialties.filter(x=>specialties.includes(x));const custom=selectedSpecialties.filter(x=>!specialties.includes(x));selectedSpecialties=known;$('customSpecialties').value=custom.join(', ');renderSpecialties();$('profileStatus').textContent='Perfil cargado. Tus especialidades están guardadas.'}}
-$('saveProfile').addEventListener('click',async()=>{if(!currentUser){$('profileStatus').textContent='Inicia sesión para guardar tus especialidades.';return}const custom=$('customSpecialties').value.split(',').map(x=>x.trim()).filter(Boolean);const all=[...new Set([...selectedSpecialties,...custom])];if(!all.length){$('profileStatus').textContent='Selecciona al menos una especialidad.';return}const {error}=await supabase.from('empleo_perfiles').upsert({user_id:currentUser.id,especialidades:all,ubicacion:$('place').value.trim()||'Uruguay',experiencia:$('seniority').value,actualizado_en:new Date().toISOString()},{onConflict:'user_id'});$('profileStatus').textContent=error?'No se pudo guardar: '+error.message:'Especialidades guardadas en tu cuenta.';});
+function renderDetectedAreas(){$('detectedAreas').innerHTML=detectedSpecialties.map(x=>'<span class="chip">'+esc(x)+'</span>').join('');$('detectedStatus').textContent=detectedSpecialties.length?'Detectamos '+detectedSpecialties.length+' áreas profesionales a partir de tu currículum.':'Todavía no se detectaron áreas. Comprueba que el archivo tenga texto seleccionable.'}
+function analyzeCvProfile(){const t=normText(cvText);const ranked=specialtyRules.map(r=>({name:r.name,score:r.terms.filter(x=>t.includes(normText(x))).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);detectedSpecialties=ranked.slice(0,8).map(x=>x.name);renderDetectedAreas();if(currentUser&&detectedSpecialties.length)supabase.from('empleo_perfiles').upsert({user_id:currentUser.id,especialidades:detectedSpecialties,ubicacion:$('place').value.trim()||'Montevideo, Uruguay',experiencia:$('seniority').value,actualizado_en:new Date().toISOString()},{onConflict:'user_id'}).then(({error})=>{if(error)$('detectedStatus').textContent+=' Error al guardar el perfil: '+error.message})}
+function renderSpecialties(){renderDetectedAreas();}
+async function loadProfile(){if(!currentUser)return;const {data,error}=await supabase.from('empleo_perfiles').select('*').eq('user_id',currentUser.id).maybeSingle();if(error)return;if(data){$('place').value=data.ubicacion||'Montevideo, Uruguay';$('seniority').value=data.experiencia||'';renderPlatforms();}}
 renderSpecialties();
 ['terms','place','seniority'].forEach(id=>$(id).addEventListener('input',renderPlatforms));
 $('save').addEventListener('click',async()=>{
@@ -251,7 +267,7 @@ async function loadCv(){
  const {data,error}=await supabase.storage.from('empleo-cv').list(currentUser.id,{limit:30,sortBy:{column:'created_at',order:'desc'}});
  if(error){$('cvStatus').textContent='No se pudo consultar el CV: '+error.message;return}
  const latest=(data||[]).filter(x=>x.name&&!x.name.startsWith('.')).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0];
- if(latest){cvPath=currentUser.id+'/'+latest.name;cvFileName=latest.name;$('cvStatus').textContent='Currículum guardado. Preparando análisis local…';const {data:blob,error:downloadError}=await supabase.storage.from('empleo-cv').download(cvPath);if(!downloadError&&blob){try{const file=new File([blob],latest.name,{type:blob.type||'application/octet-stream'});cvText=await extractCvText(file);$('cvStatus').textContent='Currículum privado cargado y analizado localmente: '+latest.name}catch(e){$('cvStatus').textContent='CV guardado. Para analizarlo, vuelve a adjuntar una copia PDF o DOCX.'}}else{$('cvStatus').textContent='CV guardado de forma privada; no se pudo abrir para analizarlo.'}}
+ if(latest){cvPath=currentUser.id+'/'+latest.name;cvFileName=latest.name;$('cvStatus').textContent='Currículum guardado. Preparando análisis local…';const {data:blob,error:downloadError}=await supabase.storage.from('empleo-cv').download(cvPath);if(!downloadError&&blob){try{const file=new File([blob],latest.name,{type:blob.type||'application/octet-stream'});cvText=await extractCvText(file);analyzeCvProfile();$('cvStatus').textContent='Currículum privado cargado y analizado localmente: '+latest.name}catch(e){$('cvStatus').textContent='CV guardado. Para analizarlo, vuelve a adjuntar una copia PDF o DOCX.'}}else{$('cvStatus').textContent='CV guardado de forma privada; no se pudo abrir para analizarlo.'}}
  else{$('cvStatus').textContent='Todavía no has adjuntado tu currículum.'}
 }
 $('uploadCv').addEventListener('click',async()=>{
