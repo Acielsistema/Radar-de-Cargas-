@@ -84,8 +84,8 @@ function queryUrl(source,term,place,level){let q=[term,place,level].filter(Boole
 function renderPlatforms(){ $('platforms').innerHTML=sources.map((s)=>'<a class="platform" target="_blank" rel="noopener" href="'+queryUrl(s,$('terms').value,$('place').value,$('seniority').value)+'"><b>'+s[0]+'</b><small>Buscar publicaciones ↗</small></a>').join('')}
 function drawOffers(){
  const box=$('liveResults');
- if(!offers.length){box.innerHTML='<div class="empty">Todavía no hay ofertas guardadas. Pulsa Buscar ofertas automáticamente.</div>';return}
- box.innerHTML=offers.map(o=>'<article class="result"><strong>'+esc(o.titulo)+'</strong><p>'+esc(o.empresa||'Empresa no identificada')+' · '+esc(o.ubicacion||'Montevideo')+'<br>'+esc(o.fuente||'Fuente pública')+' · Coincidencia '+Number(o.puntaje_coincidencia||0)+'% · '+esc(o.estado||'nueva')+'</p><p>'+esc((o.descripcion||'').slice(0,500))+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Ver publicación original ↗</a> <button class="tab" data-analyze="'+esc(o.id)+'">Analizar requisitos</button> <button class="tab" data-applied="'+esc(o.id)+'">Marcar postulada</button></article>').join('');
+ if(!offers.length){box.innerHTML='<div class="empty">No hay resultados para mostrar. Prueba otra profesión o una búsqueda más general.</div>';return}
+ box.innerHTML=offers.map(o=>'<article class="result"><strong>'+esc(o.titulo)+'</strong><p>'+esc(o.ubicacion||'Uruguay')+' · '+esc(o.fuente||'Fuente pública')+'</p><p>'+esc((o.descripcion||'').slice(0,350))+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Ver oferta original ↗</a></article>').join('');
 }
 async function loadOffers(){
  if(!currentUser)return;
@@ -122,19 +122,30 @@ $('signup').addEventListener('click',async()=>{
  if(data.session){await refreshSession();$('accountStatus').textContent='Cuenta creada. Ya puedes comenzar.'}
  else{$('accountStatus').textContent='Te enviamos un correo de confirmación a '+email+'. Abre ese correo y confirma tu cuenta; después vuelve aquí e inicia sesión.'}
 });
-$('search').addEventListener('click',async()=>{
+$('search').addEventListener('click',async()=> {
  renderPlatforms();
- if(!currentUser){$('accountStatus').textContent='Inicia sesión antes de buscar y guardar ofertas.';$('accountPanel').scrollIntoView({behavior:'smooth'});return}
- const active=[...selectedSpecialties];const custom=$('customSpecialties').value.split(',').map(x=>x.trim()).filter(Boolean);const all=[...new Set([...active,...custom])];if(!all.length){$('liveResults').innerHTML='<div class="empty">Selecciona al menos una especialidad o escribe una profesión.</div>';return}
- $('liveResults').innerHTML='<div class="empty">Buscando publicaciones recientes…</div>';
+ const active=[...selectedSpecialties];
+ const custom=$('customSpecialties').value.split(',').map(x=>x.trim()).filter(Boolean);
+ const all=[...new Set([...active,...custom])];
+ if(!all.length){
+  $('liveResults').innerHTML='<div class="empty">Selecciona una profesión o escribe el nombre del cargo.</div>';
+  return;
+ }
  $('search').disabled=true;
- const {data,error}=await supabase.functions.invoke('buscar-empleos',{body:{especialidades:all,palabra_clave:$('terms').value.trim(),ubicacion:$('place').value.trim(),experiencia:$('seniority').value}});
+ $('search').textContent='Buscando…';
+ $('liveResults').innerHTML='<div class="empty">Buscando ofertas recientes…</div>';
+ const {data,error}=await supabase.functions.invoke('buscar-empleos',{body:{especialidades:all,palabra_clave:$('terms').value.trim(),ubicacion:$('place').value.trim()}});
  $('search').disabled=false;
- if(error){$('liveResults').innerHTML='<div class="empty">No se pudo completar la búsqueda: '+esc(error.message)+'. Comprueba tu sesión e inténtalo otra vez.</div>';return}
- if(data?.error){$('liveResults').innerHTML='<div class="empty">'+esc(data.error)+'</div>';return}
- await loadOffers();
+ $('search').textContent='⌕ Buscar ofertas recientes';
+ if(error||data?.error){
+  $('liveResults').innerHTML='<div class="empty">No se pudo buscar: '+esc(data?.error||error.message)+'. Inténtalo otra vez.</div>';
+  return;
+ }
+ offers=data.ofertas||[];
+ drawOffers();
+ $('accountStatus').textContent=data.mensaje||'Búsqueda terminada.';
+ $('profileStatus').textContent=data.nota||'Abre cada publicación para confirmar los detalles.';
  $('liveResults').scrollIntoView({behavior:'smooth',block:'start'});
- if(data?.mensaje)$('accountStatus').textContent=data.mensaje+' · '+(data.encontrados||0)+' nuevas encontradas.';if(data?.nota)$('profileStatus').textContent=data.nota;
 });
 function renderSpecialties(){ $('specialties').innerHTML=specialties.map((s,i)=>'<label class="specialty-option"><input type="checkbox" value="'+esc(s)+'" '+(selectedSpecialties.includes(s)?'checked':'')+'> '+esc(s)+'</label>').join(''); }
 $('specialties').addEventListener('change',e=>{if(e.target.type!=='checkbox')return;const v=e.target.value;selectedSpecialties=e.target.checked?[...new Set([...selectedSpecialties,v])]:selectedSpecialties.filter(x=>x!==v)});
