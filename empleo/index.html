@@ -152,36 +152,6 @@ $('liveResults').addEventListener('click',async e=>{
 });
 
 
-async function extractCvText(file){
- const ext=(file.name.split('.').pop()||'').toLowerCase();
- if(ext==='pdf'){
-  const pdfjs=await import('https://esm.sh/pdfjs-dist@4.10.38/legacy/build/pdf.mjs');
-  pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';
-  const pdf=await pdfjs.getDocument({data:await file.arrayBuffer()}).promise;
-  let pages=[];
-  for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),content=await page.getTextContent();pages.push(content.items.map(x=>x.str).join(' '))}
-  return pages.join('\n');
- }
- if(ext==='docx'){
-  const mod=await import('https://esm.sh/mammoth@1.9.0');
-  const mammoth=mod.default||mod;
-  const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
-  return result.value||'';
- }
- if(ext==='doc')throw new Error('El formato DOC antiguo no se puede extraer automáticamente. Guarda el archivo como DOCX o pega el texto del currículum.');
- throw new Error('Formato no compatible.');
-}
-$('cvFile').addEventListener('change',async()=>{
- const file=$('cvFile').files[0];if(!file)return;
- $('cvStatus').textContent='Leyendo el currículum…';
- try{
-  const text=await extractCvText(file);
-  if(!text.trim())throw new Error('No se encontró texto. Si es un PDF escaneado como imagen, pega el texto manualmente.');
-  $('cvText').value=text.trim();
-  $('cvStatus').textContent='Texto extraído automáticamente. Revisa que esté completo y guarda el archivo en tu cuenta.';
- }catch(err){$('cvStatus').textContent=err.message||'No se pudo leer el archivo. Puedes pegar el texto manualmente.'}
-});
-
 async function loadCv(){
  if(!currentUser)return;
  const {data,error}=await supabase.storage.from('empleo-cv').list(currentUser.id,{limit:30,sortBy:{column:'created_at',order:'desc'}});
