@@ -164,7 +164,8 @@ async function buscarPedidosUrgentes(){
  if(error){if(msg)msg.textContent="No se pudo completar la búsqueda: "+error.message;return;}
  const encontrados=Number(data?.encontrados||0);
  const nuevos=Number(data?.nuevos_guardados||0);
- if(msg)msg.textContent=(data?.mensaje||"Búsqueda finalizada.")+" Encontrados: "+encontrados+". Nuevos guardados: "+nuevos+". Fuente: Google Noticias.";
+ if(msg)msg.textContent=(data?.mensaje||"Búsqueda finalizada.")+" Encontrados: "+encontrados+". Nuevos guardados: "+nuevos+". Fuentes: "+((data?.fuentes||[]).join(", ")||"Google Noticias RSS")+".";
+
  await loadRecords();
 }
 
