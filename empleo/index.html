@@ -30,7 +30,7 @@ main{width:100%;max-width:760px;margin:0 auto;padding:16px 12px 40px;overflow-x:
 <body><main>
 <header class="top"><img class="logo" src="./icon.svg" alt=""><div><div class="eyebrow">RADAR PROFESIONAL</div><h1>Radar de Empleo</h1></div></header>
 <p class="sub">Todas las profesiones · Uruguay</p>
-<section class="hero"><h2>Tu próxima oportunidad empieza aquí.</h2><p>Busca ofertas por profesión de forma sencilla. No necesitas iniciar sesión para buscar; abre cada publicación original para postularte.</p><div class="chips"><span class="chip">Salud</span><span class="chip">Ingeniería</span><span class="chip">Administración</span><span class="chip">Tecnología</span><span class="chip">Comercio exterior</span><span class="chip">Educación</span></div></section>
+<section class="hero"><h2>Tu próxima oportunidad empieza aquí.</h2><p>Busca vacantes en portales laborales. Se excluyen noticias y artículos; abre la publicación original para postularte.</p><div class="chips"><span class="chip">Salud</span><span class="chip">Ingeniería</span><span class="chip">Administración</span><span class="chip">Tecnología</span><span class="chip">Comercio exterior</span><span class="chip">Educación</span></div></section>
 <section class="panel" id="accountPanel"><h3>Tu cuenta personal</h3>
 <p class="hint" id="accountStatus">Entra con tu correo o crea una cuenta gratuita para guardar tus datos de forma privada.</p>
 <label class="field" for="email">Correo</label><input id="email" type="email" value="" placeholder="tu correo electrónico" autocomplete="username">
@@ -47,7 +47,7 @@ main{width:100%;max-width:760px;margin:0 auto;padding:16px 12px 40px;overflow-x:
 <label class="field" for="terms">Cargo o palabra clave adicional (opcional)</label><input id="terms" value="" placeholder="Ej. jefe de servicio, médico de guardia, programador">
 <div class="row"><div><label class="field" for="place">Ubicación</label><input id="place" value="Montevideo, Uruguay"></div><div><label class="field" for="seniority">Experiencia</label><select id="seniority"><option value="">Todos los niveles</option><option>Junior</option><option>Sin experiencia</option><option>Semi senior</option><option>Senior</option></select></div></div>
 <button class="btn full" id="search">⌕ Buscar ofertas públicas recientes</button>
-<p class="hint">Busca sin iniciar sesión. Se consultan publicaciones públicas recientes; abre el enlace original para confirmar que la vacante siga vigente.</p>
+<p class="hint">Busca sin iniciar sesión. Se priorizan portales de empleo y se descartan noticias y páginas informativas.</p>
 </section>
 <section class="panel"><h3>Mis especialidades</h3><p class="hint">Marca una o varias áreas. Cada persona puede configurar su propio perfil.</p><div class="specialty-grid" id="specialties"></div><label class="field" for="customSpecialties">Otras profesiones o especialidades (separa con coma)</label><input id="customSpecialties" placeholder="Ej. Médico cardiólogo, técnico electricista"><button class="btn secondary full" id="saveProfile">Guardar mis especialidades</button><p class="hint" id="profileStatus">Tus preferencias se guardan en tu cuenta.</p></section>
 <section class="panel" id="questionPanel"><h3>Compatibilidad y datos que faltan</h3><p class="hint">Selecciona una oferta para comparar sus requisitos con el texto de tu currículum. Solo se preguntará por requisitos detectados que no aparezcan en el documento. El archivo se procesa en tu navegador.</p><div id="questionStatus" class="empty">Agrega tu currículum y ejecuta una búsqueda para analizar ofertas.</div><div id="questions"></div></section>
@@ -73,8 +73,7 @@ const sources=[
 ['Manpower','manpowergroup.com.uy','site:manpowergroup.com.uy'],
 ['Smart Talent','smarttalent.uy','site:smarttalent.uy'],
 ['Uruguay Concursa','uruguayconcursa.gub.uy','site:uruguayconcursa.gub.uy'],
-['Google · todas las webs','Google',''],
-['Bing · todas las webs','Bing','']
+
 ];
 const specialties=['Comercio exterior y aduanas','Logística y transporte','Medicina y salud','Enfermería','Odontología','Administración','Contabilidad y finanzas','Informática y programación','Análisis de datos','Ingeniería','Educación y docencia','Derecho','Recursos humanos','Ventas y comercial','Compras y abastecimiento','Marketing y comunicación','Atención al cliente','Construcción y arquitectura','Mantenimiento y electricidad','Gastronomía y hotelería','Diseño y creatividad','Seguridad y prevención'];
 let selectedSpecialties=[];
