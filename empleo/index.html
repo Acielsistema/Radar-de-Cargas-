@@ -38,12 +38,12 @@ main{width:100%;max-width:760px;margin:0 auto;padding:16px 12px 40px;overflow-x:
 <div class="row"><button class="btn full" id="login">Iniciar sesión</button><button class="btn secondary full" id="logout" style="display:none">Cerrar sesión</button></div>
 <p class="hint">La contraseña se introduce directamente aquí, en la aplicación conectada a Supabase. No la envíes por el chat.</p></section>
 <section class="panel" id="cvPanel"><h3>Mi currículum</h3>
-<p class="hint">Carga tu archivo una sola vez. Quedará guardado de forma privada y podrás descargar el mismo archivo cuando lo necesites. No se insertará en las ofertas ni se modificará.</p>
+<p class="hint">Agrega tu currículum para utilizarlo en tus postulaciones.</p>
 <label class="field" for="cvFile">Seleccionar archivo (PDF, DOC o DOCX; máximo 8 MB)</label>
 <input id="cvFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
-<button class="btn secondary full" id="uploadCv">Guardar archivo</button>
+<button class="btn secondary full" id="uploadCv">Agregar currículum</button>
 <p class="hint" id="cvStatus">Inicia sesión para guardar tu archivo de forma privada.</p>
-<button class="btn secondary full" id="downloadCv" style="display:none">Descargar mi currículum</button></section><section class="panel"><h3>Configurar búsqueda</h3>
+</section><section class="panel"><h3>Configurar búsqueda</h3>
 <label class="field" for="terms">Cargo o palabra clave</label><input id="terms" value="analista comercio exterior" placeholder="Ej. analista de importaciones">
 <div class="row"><div><label class="field" for="place">Ubicación</label><input id="place" value="Montevideo, Uruguay"></div><div><label class="field" for="seniority">Experiencia</label><select id="seniority"><option value="">Todos los niveles</option><option>Junior</option><option>Sin experiencia</option><option>Semi senior</option><option>Senior</option></select></div></div>
 <button class="btn full" id="search">⌕ Buscar ofertas públicas recientes</button>
@@ -157,8 +157,8 @@ async function loadCv(){
  const {data,error}=await supabase.storage.from('empleo-cv').list(currentUser.id,{limit:30,sortBy:{column:'created_at',order:'desc'}});
  if(error){$('cvStatus').textContent='No se pudo consultar el CV: '+error.message;return}
  const latest=(data||[]).filter(x=>x.name&&!x.name.startsWith('.')).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0];
- if(latest){cvPath=currentUser.id+'/'+latest.name;cvFileName=latest.name;$('cvStatus').textContent='Currículum guardado de forma privada: '+latest.name;$('downloadCv').style.display='block'}
- else{$('cvStatus').textContent='Todavía no has adjuntado tu currículum.';$('downloadCv').style.display='none'}
+ if(latest){cvPath=currentUser.id+'/'+latest.name;cvFileName=latest.name;$('cvStatus').textContent='Currículum guardado de forma privada: '+latest.name}
+ else{$('cvStatus').textContent='Todavía no has adjuntado tu currículum.'}
 }
 $('uploadCv').addEventListener('click',async()=>{
  if(!currentUser){$('cvStatus').textContent='Inicia sesión primero.';return}
@@ -169,13 +169,9 @@ $('uploadCv').addEventListener('click',async()=>{
  $('uploadCv').disabled=true;$('cvStatus').textContent='Guardando currículum…';
  const {error}=await supabase.storage.from('empleo-cv').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
  $('uploadCv').disabled=false;if(error){$('cvStatus').textContent='No se pudo guardar: '+error.message;return}
- cvPath=path;cvFileName=file.name;$('cvStatus').textContent='Currículum guardado de forma privada: '+file.name;$('downloadCv').style.display='block';
+ cvPath=path;cvFileName=file.name;$('cvStatus').textContent='Currículum guardado de forma privada: '+file.name;
 });
-$('downloadCv').addEventListener('click',async()=>{
- if(!cvPath)return;const {data,error}=await supabase.storage.from('empleo-cv').download(cvPath);
- if(error){$('cvStatus').textContent='No se pudo descargar: '+error.message;return}
- const url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;a.download=cvFileName||'curriculum';a.click();URL.revokeObjectURL(url);
-});
+
 renderPlatforms();drawSaved();refreshSession();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
