@@ -17,7 +17,14 @@ main{max-width:900px;margin:auto;padding:22px 16px 60px}.top{display:flex;align-
 .tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 11px;border-radius:30px}.tab.active{background:#1e3b50;color:var(--mint);border-color:#3b806f}
 .saved-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.saved-item:last-child{border:0}.saved-item a{color:var(--mint);font-size:12px}.empty{color:var(--muted);font-size:13px;padding:8px 0}
 footer{color:var(--muted);font-size:11px;text-align:center;margin-top:26px;line-height:1.6}
-@media(min-width:650px){.platforms{grid-template-columns:repeat(3,1fr)}main{padding-top:30px}}
+main{width:100%;max-width:760px;padding:16px 12px 40px;overflow:hidden}
+*{min-width:0}
+.row{grid-template-columns:1fr 1fr}
+.hero h2{font-size:clamp(20px,5vw,24px)}
+.result,.platform,.saved-item{overflow-wrap:anywhere}
+.result a,.result button{margin:5px 5px 0 0}
+@media(max-width:480px){main{padding:12px 10px 32px}.row{grid-template-columns:1fr}.panel{padding:13px;border-radius:14px}.hero{padding:15px;border-radius:15px}.platforms{grid-template-columns:1fr 1fr}.btn{font-size:13px;padding:11px 10px}.top h1{font-size:19px}}
+@media(min-width:650px){.platforms{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body><main>
@@ -30,7 +37,13 @@ footer{color:var(--muted);font-size:11px;text-align:center;margin-top:26px;line-
 <label class="field" for="password">Contraseña de Supabase</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña (no la compartas aquí)">
 <div class="row"><button class="btn full" id="login">Iniciar sesión</button><button class="btn secondary full" id="logout" style="display:none">Cerrar sesión</button></div>
 <p class="hint">La contraseña se introduce directamente aquí, en la aplicación conectada a Supabase. No la envíes por el chat.</p></section>
-<section class="panel" id="cvPanel"><h3>Mi currículum y postulaciones</h3><p class="hint">Adjunta tu CV en PDF o Word. La app extrae automáticamente el texto de PDF y DOCX; se guarda de forma privada. Para adaptar el contenido, pega también el texto de tu CV; la app preparará un borrador y una carta por oferta sin inventar experiencia.</p><label class="field" for="cvFile">Adjuntar currículum (PDF, DOC o DOCX; máximo 8 MB)</label><input id="cvFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><button class="btn secondary full" id="uploadCv">Guardar mi currículum</button><p class="hint" id="cvStatus">Inicia sesión para guardar tu currículum de forma privada.</p><button class="btn secondary full" id="downloadCv" style="display:none">Descargar mi currículum guardado</button><label class="field" for="cvText">Texto de tu currículum (para preparar versiones adaptadas)</label><textarea id="cvText" placeholder="Pega aquí el contenido de tu CV: perfil, experiencia, estudios, herramientas e idiomas."></textarea><p class="hint">El archivo original se conserva. El texto se utiliza para generar una carta personalizada y un borrador con tu CV.</p><div id="applicationDraft" style="display:none;margin-top:14px"><h3 id="draftTitle">Borrador de postulación</h3><label class="field" for="adaptedCv">Currículum reorganizado para esta oferta</label><textarea id="adaptedCv"></textarea><button class="btn secondary full" id="downloadAdaptedCv">Descargar CV adaptado en Word</button><label class="field" for="draftText">Carta de presentación adaptada</label><textarea id="draftText"></textarea><button class="btn secondary full" id="copyDraft">Copiar carta</button><button class="btn full" id="downloadDraft">Descargar borrador en Word</button><a class="btn secondary full" id="applyOriginal" target="_blank" rel="noopener">Abrir postulación original ↗</a><p class="hint">Revisa el borrador antes de enviarlo. El envío final se confirma únicamente en el portal del empleador.</p></div></section><section class="panel"><h3>Configurar búsqueda</h3>
+<section class="panel" id="cvPanel"><h3>Mi currículum</h3>
+<p class="hint">Carga tu archivo una sola vez. Quedará guardado de forma privada y podrás descargar el mismo archivo cuando lo necesites. No se insertará en las ofertas ni se modificará.</p>
+<label class="field" for="cvFile">Seleccionar archivo (PDF, DOC o DOCX; máximo 8 MB)</label>
+<input id="cvFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+<button class="btn secondary full" id="uploadCv">Guardar archivo</button>
+<p class="hint" id="cvStatus">Inicia sesión para guardar tu archivo de forma privada.</p>
+<button class="btn secondary full" id="downloadCv" style="display:none">Descargar mi currículum</button></section><section class="panel"><h3>Configurar búsqueda</h3>
 <label class="field" for="terms">Cargo o palabra clave</label><input id="terms" value="analista comercio exterior" placeholder="Ej. analista de importaciones">
 <div class="row"><div><label class="field" for="place">Ubicación</label><input id="place" value="Montevideo, Uruguay"></div><div><label class="field" for="seniority">Experiencia</label><select id="seniority"><option value="">Todos los niveles</option><option>Junior</option><option>Sin experiencia</option><option>Semi senior</option><option>Senior</option></select></div></div>
 <button class="btn full" id="search">⌕ Buscar ofertas públicas recientes</button>
@@ -68,7 +81,7 @@ function renderPlatforms(){ $('platforms').innerHTML=sources.map((s)=>'<a class=
 function drawOffers(){
  const box=$('liveResults');
  if(!offers.length){box.innerHTML='<div class="empty">Todavía no hay ofertas guardadas. Pulsa Buscar ofertas automáticamente.</div>';return}
- box.innerHTML=offers.map(o=>'<article class="result"><strong>'+esc(o.titulo)+'</strong><p>'+esc(o.empresa||'Empresa no identificada')+' · '+esc(o.ubicacion||'Montevideo')+'<br>'+esc(o.fuente||'Fuente pública')+' · Coincidencia '+Number(o.puntaje_coincidencia||0)+'% · '+esc(o.estado||'nueva')+'</p><p>'+esc((o.descripcion||'').slice(0,500))+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Ver publicación original ↗</a> <button class="tab" data-prepare="'+esc(o.id)+'">Preparar postulación</button> <button class="tab" data-applied="'+esc(o.id)+'">Marcar postulada</button></article>').join('');
+ box.innerHTML=offers.map(o=>'<article class="result"><strong>'+esc(o.titulo)+'</strong><p>'+esc(o.empresa||'Empresa no identificada')+' · '+esc(o.ubicacion||'Montevideo')+'<br>'+esc(o.fuente||'Fuente pública')+' · Coincidencia '+Number(o.puntaje_coincidencia||0)+'% · '+esc(o.estado||'nueva')+'</p><p>'+esc((o.descripcion||'').slice(0,500))+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Ver publicación original ↗</a> <button class="tab" data-applied="'+esc(o.id)+'">Marcar postulada</button></article>').join('');
 }
 async function loadOffers(){
  if(!currentUser)return;
@@ -193,33 +206,6 @@ $('downloadCv').addEventListener('click',async()=>{
  if(error){$('cvStatus').textContent='No se pudo descargar: '+error.message;return}
  const url=URL.createObjectURL(data),a=document.createElement('a');a.href=url;a.download=cvFileName||'curriculum';a.click();URL.revokeObjectURL(url);
 });
-function prepareApplication(id){
- const o=offers.find(x=>String(x.id)===String(id));if(!o)return;
- const cv=$('cvText').value.trim();if(!cv){$('cvStatus').textContent='Pega el texto de tu currículum para generar una adaptación fiel a tu experiencia.';$('cvPanel').scrollIntoView({behavior:'smooth'});return}
- const title=o.titulo||'la vacante',company=o.empresa||'la empresa';
- const terms=(String(o.descripcion||'')+' '+title).toLowerCase().match(/[a-záéíóúñ]{5,}/g)||[];
- const lines=cv.split(/\n+/).map(x=>x.trim()).filter(Boolean),selected=lines.filter(line=>terms.some(k=>line.toLowerCase().includes(k))).slice(0,7);
- const relevant=selected.length?selected:lines.slice(0,5);
- const rest=lines.filter(line=>!relevant.includes(line));
- const adapted='CURRÍCULUM ORIENTADO A: '+title+'\n\nINFORMACIÓN RELEVANTE IDENTIFICADA EN TU CV\n• '+relevant.join('\n• ')+'\n\nOTRA INFORMACIÓN DE TU CURRÍCULUM\n'+rest.join('\n');
- const letter='Asunto: Postulación – '+title+'\n\nEstimado equipo de selección de '+company+':\n\nMe interesa postularme a la posición de '+title+'. Presento mi candidatura destacando los antecedentes de formación y experiencia que figuran en mi currículum y que pueden ser relevantes para esta oportunidad.\n\nAspectos relacionados con la vacante:\n• '+relevant.join('\n• ')+'\n\nQuedo a disposición para ampliar la información y conversar sobre mi candidatura.\n\nSaludos cordiales.';
- $('draftTitle').textContent='Postulación: '+title+' · '+company;$('adaptedCv').value=adapted;$('draftText').value=letter;$('applyOriginal').href=o.url;$('applicationDraft').style.display='block';$('applicationDraft').scrollIntoView({behavior:'smooth'});
-}
-$('liveResults').addEventListener('click',e=>{const id=e.target.dataset.prepare;if(id)prepareApplication(id)});
-$('copyDraft').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('draftText').value);$('copyDraft').textContent='Carta copiada'}catch{$('draftText').select();document.execCommand('copy');$('copyDraft').textContent='Carta copiada'}});
-
-$('downloadAdaptedCv').addEventListener('click',()=>{
- const safe=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
- const html='<!doctype html><html><head><meta charset="utf-8"></head><body><pre style="white-space:pre-wrap;font:11pt Arial">'+safe($('adaptedCv').value)+'</pre></body></html>';
- const blob=new Blob([html],{type:'application/msword'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='curriculum-adaptado.doc';a.click();URL.revokeObjectURL(url);
-});
-
-$('downloadDraft').addEventListener('click',()=>{
- const escHtml=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
- const content='<!doctype html><html><head><meta charset="utf-8"><title>Postulación adaptada</title></head><body><h1>'+escHtml($('draftTitle').textContent)+'</h1><pre style="white-space:pre-wrap;font:12pt Arial">'+escHtml($('draftText').value)+'</pre><h2>Currículum original</h2><pre style="white-space:pre-wrap;font:11pt Arial">'+escHtml($('cvText').value)+'</pre></body></html>';
- const blob=new Blob([content],{type:'application/msword'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='postulacion-adaptada.doc';a.click();URL.revokeObjectURL(url);
-});
-
 renderPlatforms();drawSaved();refreshSession();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
