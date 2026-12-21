@@ -47,7 +47,7 @@ main{width:100%;max-width:760px;margin:0 auto;padding:16px 12px 40px;overflow-x:
 <label class="field" for="terms">Cargo o palabra clave adicional (opcional)</label><input id="terms" value="" placeholder="Ej. jefe de servicio, médico de guardia, programador">
 <div class="row"><div><label class="field" for="place">Ubicación</label><input id="place" value="Montevideo, Uruguay"></div><div><label class="field" for="seniority">Experiencia</label><select id="seniority"><option value="">Todos los niveles</option><option>Junior</option><option>Sin experiencia</option><option>Semi senior</option><option>Senior</option></select></div></div>
 <button class="btn full" id="search">⌕ Buscar ofertas públicas recientes</button>
-<p class="hint">Busca sin iniciar sesión. Se priorizan portales de empleo y se descartan noticias y páginas informativas.</p>
+<p class="hint">La búsqueda automática consulta Finder.work y reúne publicaciones de distintas fuentes. Los enlaces de abajo abren búsquedas individuales en cada portal.</p>
 </section>
 <section class="panel"><h3>Mis especialidades</h3><p class="hint">Marca una o varias áreas. Cada persona puede configurar su propio perfil.</p><div class="specialty-grid" id="specialties"></div><label class="field" for="customSpecialties">Otras profesiones o especialidades (separa con coma)</label><input id="customSpecialties" placeholder="Ej. Médico cardiólogo, técnico electricista"><button class="btn secondary full" id="saveProfile">Guardar mis especialidades</button><p class="hint" id="profileStatus">Tus preferencias se guardan en tu cuenta.</p></section>
 <section class="panel" id="questionPanel"><h3>Compatibilidad y datos que faltan</h3><p class="hint">Selecciona una oferta para comparar sus requisitos con el texto de tu currículum. Solo se preguntará por requisitos detectados que no aparezcan en el documento. El archivo se procesa en tu navegador.</p><div id="questionStatus" class="empty">Agrega tu currículum y ejecuta una búsqueda para analizar ofertas.</div><div id="questions"></div></section>
@@ -64,23 +64,35 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs
 import mammoth from "https://esm.sh/mammoth@1.8.0";
 const supabase = createClient("https://jqjxebjhtyjpyscuiitu.supabase.co","sb_publishable_kcgEGP1AG5trN2J8wUJQaQ_1Co5nLFU");
 const sources=[
-['LinkedIn','linkedin.com/jobs','site:linkedin.com/jobs'],
-['Buscojobs','buscojobs.com.uy','site:buscojobs.com.uy'],
-['Computrabajo','uy.computrabajo.com','site:uy.computrabajo.com'],
-['Indeed','uy.indeed.com','site:uy.indeed.com'],
-['Gallito Trabajo','gallito.com.uy','site:gallito.com.uy'],
-['Advice','advice.com.uy','site:advice.com.uy'],
-['Manpower','manpowergroup.com.uy','site:manpowergroup.com.uy'],
-['Smart Talent','smarttalent.uy','site:smarttalent.uy'],
-['Uruguay Concursa','uruguayconcursa.gub.uy','site:uruguayconcursa.gub.uy'],
-
+['LinkedIn','linkedin.com/jobs','linkedin'],
+['Buscojobs','buscojobs.com.uy','buscojobs'],
+['Computrabajo','uy.computrabajo.com','computrabajo'],
+['Indeed','uy.indeed.com','indeed'],
+['Gallito Trabajo','trabajo.gallito.com.uy','gallito'],
+['Advice','advice.com.uy','advice'],
+['Manpower','manpowergroup.com.uy','manpower'],
+['Smart Talent','smarttalent.uy','smarttalent'],
+['Uruguay Concursa','uruguayconcursa.gub.uy','concursa'],
+['Finder.work','uy.finder.work','finder']
 ];
 const specialties=['Comercio exterior y aduanas','Logística y transporte','Medicina y salud','Enfermería','Odontología','Administración','Contabilidad y finanzas','Informática y programación','Análisis de datos','Ingeniería','Educación y docencia','Derecho','Recursos humanos','Ventas y comercial','Compras y abastecimiento','Marketing y comunicación','Atención al cliente','Construcción y arquitectura','Mantenimiento y electricidad','Gastronomía y hotelería','Diseño y creatividad','Seguridad y prevención'];
 let selectedSpecialties=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let currentUser=null, offers=[], cvPath=null, cvFileName='', cvText="", activeQuestionOffer=null;
-function queryUrl(source,term,place,level){let q=[term,place,level].filter(Boolean).join(' ');if(source[2])q=source[2]+' '+q;let base=source[1]==='Google'?'https://www.google.com/search?q=':source[1]==='Bing'?'https://www.bing.com/search?q=':'https://www.google.com/search?q=';return base+encodeURIComponent(q)}
+function queryUrl(source,term,place,level){
+ const q=[term,place,level].filter(Boolean).join(' ');
+ const enc=encodeURIComponent(q);
+ const slug=encodeURIComponent(term||'empleos').replace(/%20/g,'+');
+ const google='https://www.google.com/search?q='+encodeURIComponent('site:'+source[1]+' '+q+' empleo trabajo vacante');
+ if(source[2]==='linkedin')return 'https://uy.linkedin.com/jobs/search/?keywords='+encodeURIComponent(term||'')+'&location='+encodeURIComponent(place||'Montevideo, Uruguay');
+ if(source[2]==='indeed')return 'https://uy.indeed.com/jobs?q='+encodeURIComponent(term||'')+'&l='+encodeURIComponent(place||'Montevideo, Uruguay');
+ if(source[2]==='gallito')return 'https://trabajo.gallito.com.uy/buscar/query/'+slug+'/ubicacion/montevideo';
+ if(source[2]==='finder')return 'https://uy.finder.work/vacancies?q='+encodeURIComponent(q);
+ if(source[2]==='concursa')return 'https://www.google.com/search?q='+encodeURIComponent('site:uruguayconcursa.gub.uy/llamado '+q);
+ if(source[2]==='advice')return 'https://www.google.com/search?q='+encodeURIComponent('site:advice.com.uy '+q+' empleo -noticias -informe');
+ return google;
+}
 function renderPlatforms(){ $('platforms').innerHTML=sources.map((s)=>'<a class="platform" target="_blank" rel="noopener" href="'+queryUrl(s,$('terms').value,$('place').value,$('seniority').value)+'"><b>'+s[0]+'</b><small>Buscar publicaciones ↗</small></a>').join('')}
 function drawOffers(){
  const box=$('liveResults');
