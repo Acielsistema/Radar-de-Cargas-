@@ -235,7 +235,7 @@ const requirementRules=[
  {key:'shifts',label:'Disponibilidad horaria',terms:['turnos rotativos','horario nocturno','disponibilidad horaria','guardias'],question:'¿Tienes disponibilidad para los horarios o turnos indicados?'},
  {key:'tools',label:'Herramientas o software específico',terms:['autocad','power bi','python','sql','software especifico'],question:'¿Qué experiencia tienes con las herramientas o programas solicitados?'}
 ];
-function normText(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')}
+function normText(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
 function getMissingQuestions(offer){
  const desc=normText((offer.titulo||'')+' '+(offer.descripcion||''));const cv=normText(cvText);
  return requirementRules.filter(rule=>rule.terms.some(term=>desc.includes(normText(term)))&&!rule.terms.some(term=>cv.includes(normText(term)))).map(rule=>({...rule,value:'',state:'pendiente'}));
