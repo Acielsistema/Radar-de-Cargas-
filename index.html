@@ -49,7 +49,9 @@ label{font-weight:bold;font-size:14px}
 <div class="card">
 <div class="row">
 <button onclick="showForm()">+ Nueva oportunidad</button>
+<button class="green" onclick="buscarPedidosUrgentes()">Buscar pedidos urgentes ahora</button>
 <button class="gray" onclick="logout()">Cerrar sesión</button>
+<p id="scanMessage" class="small">La búsqueda automática se ejecuta al iniciar sesión.</p>
 </div>
 <h3>Panel de oportunidades</h3>
 <p id="total">Cargando...</p>
@@ -144,6 +146,7 @@ async function checkUser(user){
  document.getElementById("login").classList.add("hidden");
  document.getElementById("app").classList.remove("hidden");
  await loadRecords();
+ await buscarPedidosUrgentes();
 }
 
 async function logout(){
@@ -153,6 +156,17 @@ async function logout(){
 
 function showForm(){document.getElementById("form").classList.remove("hidden");}
 function hideForm(){document.getElementById("form").classList.add("hidden");}
+
+async function buscarPedidosUrgentes(){
+ const msg=document.getElementById("scanMessage");
+ if(msg)msg.textContent="Buscando pedidos urgentes públicos...";
+ const {data,error}=await db.functions.invoke("buscar-oportunidades",{body:{}});
+ if(error){if(msg)msg.textContent="No se pudo completar la búsqueda: "+error.message;return;}
+ const encontrados=Number(data?.encontrados||0);
+ const nuevos=Number(data?.nuevos_guardados||0);
+ if(msg)msg.textContent=(data?.mensaje||"Búsqueda finalizada.")+" Encontrados: "+encontrados+". Nuevos guardados: "+nuevos+". Fuente: Google Noticias.";
+ await loadRecords();
+}
 
 async function loadRecords(){
  const {data,error}=await db.from("oportunidades").select("*").order("fecha_registro",{ascending:false});
