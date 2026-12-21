@@ -170,7 +170,7 @@ $('search').addEventListener('click',async()=> {
  $('search').disabled=true;
  $('search').textContent='Buscando…';
  $('liveResults').innerHTML='<div class="empty">Buscando ofertas recientes…</div>';
- const {data,error}=await supabase.functions.invoke('buscar-empleos',{body:{especialidades:all,palabra_clave:$('terms').value.trim(),ubicacion:$('place').value.trim()}});
+ const {data,error}=await supabase.functions.invoke('buscar-empleos',{body:{especialidades:all,terminos_cv:specialtyRules.filter(r=>all.includes(r.name)).flatMap(r=>r.terms).filter(t=>normText(cvText).includes(normText(t))).slice(0,50),palabra_clave:$('terms').value.trim(),ubicacion:$('place').value.trim()}});
  $('search').disabled=false;
  $('search').textContent='⌕ Buscar ofertas recientes';
  if(error||data?.error){
