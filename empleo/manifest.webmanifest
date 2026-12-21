@@ -1,11 +1,11 @@
 {
- "name":"Radar de Empleo - Comercio Exterior",
+ "name":"Radar de Empleo - Todas las Profesiones",
  "short_name":"Radar Empleo",
  "start_url":"./",
  "scope":"./",
  "display":"standalone",
  "background_color":"#0b1220",
  "theme_color":"#101b2d",
- "description":"Buscador de oportunidades laborales en comercio exterior en Montevideo.",
+ "description":"Buscador de oportunidades laborales para todas las profesiones en Uruguay.",
  "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
