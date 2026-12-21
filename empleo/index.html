@@ -115,10 +115,18 @@ function queryUrl(source,term,place,level){
  return google;
 }
 function renderPlatforms(){ $('platforms').innerHTML=sources.map((s)=>'<a class="platform" target="_blank" rel="noopener" href="'+queryUrl(s,$('terms').value,$('place').value,$('seniority').value)+'"><b>'+s[0]+'</b><small>Buscar publicaciones ↗</small></a>').join('')}
+function expandedLinks(){
+ const areas=detectedSpecialties.length?detectedSpecialties:[];
+ const aliases={'Comercio exterior y aduanas':['comercio exterior','importaciones','exportaciones','aduanas','operaciones de comercio exterior'],'Logística y transporte':['logística','supply chain','operaciones logísticas','transporte'],'Administración y operaciones':['administrativo','analista administrativo','operaciones'],'Compras y abastecimiento':['compras','abastecimiento','procurement'],'Informática y programación':['desarrollador software','programador','informática'],'Análisis de datos':['analista de datos','business intelligence'],'Ingeniería':['ingeniero','analista de procesos']};
+ const portals=[['Buscojobs','https://www.buscojobs.com.uy/empleos/?q='],['Indeed','https://uy.indeed.com/jobs?l=Montevideo&q='],['LinkedIn','https://www.linkedin.com/jobs/search/?location=Montevideo%2C%20Uruguay&keywords='],['Computrabajo','https://uy.computrabajo.com/trabajo-de-'],['Google empleos','https://www.google.com/search?q=']];
+ if(!areas.length)return '';
+ return '<section class="result"><strong>Búsquedas ampliadas por currículum</strong><p>Abre cada portal para ver las vacantes disponibles en Montevideo. Son enlaces de búsqueda, no ofertas verificadas.</p>'+areas.map(a=>'<p><b>'+esc(a)+'</b></p>'+ (aliases[a]||[a]).map(term=>'<div style="margin:8px 0">'+esc(term)+' · '+portals.map(([name,base])=>{let q=term;if(name==='Google empleos')q+=' empleo Montevideo';if(name==='Computrabajo')q=term.replace(/\\s+/g,'-')+'-en-montevideo';return '<a target="_blank" rel="noopener" href="'+esc(base+encodeURIComponent(q))+'">'+esc(name)+'</a>'}).join(' | ')+'</div>').join('')).join('')+'</section>';
+}
+
 function drawOffers(){
  const box=$('liveResults');
- if(!offers.length){box.innerHTML='<div class="empty">No hay resultados para mostrar. Prueba otra profesión o una búsqueda más general.</div>';return}
- box.innerHTML=offers.map(o=>'<article class="result"><strong>'+esc(o.titulo)+'</strong><p>'+esc(o.ubicacion||'Uruguay')+' · '+esc(o.fuente||'Fuente pública')+'</p><p>'+esc((o.descripcion||'').slice(0,350))+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Ver oferta original ↗</a></article>').join('');
+ if(!offers.length){box.innerHTML='<div class="empty">No se recuperaron vacantes automáticamente. Puedes abrir las búsquedas ampliadas por especialidad que aparecen debajo.</div>'+expandedLinks();return}
+ box.innerHTML=offers.map(o=>'<article class="result"><strong>'+esc(o.titulo)+'</strong><p>'+esc(o.ubicacion||'Uruguay')+' · '+esc(o.fuente||'Fuente pública')+'</p><p>'+esc((o.descripcion||'').slice(0,350))+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Ver oferta original ↗</a></article>').join('')+expandedLinks();
 }
 async function loadOffers(){
  if(!currentUser)return;
@@ -281,7 +289,7 @@ $('uploadCv').addEventListener('click',async()=>{
  $('cvStatus').textContent='Guardando currículum privado…';
  const {error}=await supabase.storage.from('empleo-cv').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
  $('uploadCv').disabled=false;if(error){$('cvStatus').textContent='No se pudo guardar: '+error.message;return}
- cvPath=path;cvFileName=file.name;$('cvStatus').textContent='Currículum guardado de forma privada y analizado localmente: '+file.name;
+ cvPath=path;cvFileName=file.name;analyzeCvProfile();$('cvStatus').textContent='Currículum guardado de forma privada y analizado localmente: '+file.name;
 });
 
 renderPlatforms();drawSaved();refreshSession();
