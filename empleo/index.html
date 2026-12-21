@@ -50,6 +50,7 @@ main{width:100%;max-width:760px;margin:0 auto;padding:16px 12px 40px;overflow-x:
 <p class="hint">La búsqueda automática consulta publicaciones públicas indexadas. También puedes explorar cada portal desde los enlaces de abajo; confirma siempre la vigencia en la fuente original.</p>
 </section>
 <section class="panel"><h3>Mis especialidades</h3><p class="hint">Marca una o varias áreas. Cada persona puede configurar su propio perfil.</p><div class="specialty-grid" id="specialties"></div><label class="field" for="customSpecialties">Otras profesiones o especialidades (separa con coma)</label><input id="customSpecialties" placeholder="Ej. Médico cardiólogo, técnico electricista"><button class="btn secondary full" id="saveProfile">Guardar mis especialidades</button><p class="hint" id="profileStatus">Tus preferencias se guardan en tu cuenta.</p></section>
+<section class="panel" id="questionPanel"><h3>Compatibilidad y datos que faltan</h3><p class="hint">Selecciona una oferta para comparar sus requisitos con el texto de tu currículum. Solo se preguntará por requisitos detectados que no aparezcan en el documento. El archivo se procesa en tu navegador.</p><div id="questionStatus" class="empty">Agrega tu currículum y ejecuta una búsqueda para analizar ofertas.</div><div id="questions"></div></section>
 <section class="panel"><h3>Fuentes de empleo</h3><div class="platforms" id="platforms"></div></section>
 <section class="panel"><h3>Ofertas encontradas automáticamente</h3><div id="liveResults" class="results"><div class="empty">Inicia sesión y pulsa Buscar para consultar nuevas ofertas.</div></div></section>
 <section class="panel"><h3>Mis ofertas guardadas <span id="count" style="color:var(--mint)">(0)</span></h3><div id="saved" class="results"><div class="empty">Todavía no guardaste ofertas. Guarda aquí los enlaces que quieras revisar.</div></div></section>
@@ -58,6 +59,8 @@ main{width:100%;max-width:760px;margin:0 auto;padding:16px 12px 40px;overflow-x:
 </main>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import * as pdfjsLib from "https://esm.sh/pdfjs-dist@4.4.168/build/pdf.mjs";
+import mammoth from "https://esm.sh/mammoth@1.8.0";
 const supabase = createClient("https://jqjxebjhtyjpyscuiitu.supabase.co","sb_publishable_kcgEGP1AG5trN2J8wUJQaQ_1Co5nLFU");
 const sources=[
 ['LinkedIn','linkedin.com/jobs','site:linkedin.com/jobs'],
@@ -76,13 +79,13 @@ const specialties=['Comercio exterior y aduanas','Logística y transporte','Medi
 let selectedSpecialties=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let currentUser=null, offers=[], cvPath=null, cvFileName='';
+let currentUser=null, offers=[], cvPath=null, cvFileName='', cvText="", activeQuestionOffer=null;
 function queryUrl(source,term,place,level){let q=[term,place,level].filter(Boolean).join(' ');if(source[2])q=source[2]+' '+q;let base=source[1]==='Google'?'https://www.google.com/search?q=':source[1]==='Bing'?'https://www.bing.com/search?q=':'https://www.google.com/search?q=';return base+encodeURIComponent(q)}
 function renderPlatforms(){ $('platforms').innerHTML=sources.map((s)=>'<a class="platform" target="_blank" rel="noopener" href="'+queryUrl(s,$('terms').value,$('place').value,$('seniority').value)+'"><b>'+s[0]+'</b><small>Buscar publicaciones ↗</small></a>').join('')}
 function drawOffers(){
  const box=$('liveResults');
  if(!offers.length){box.innerHTML='<div class="empty">Todavía no hay ofertas guardadas. Pulsa Buscar ofertas automáticamente.</div>';return}
- box.innerHTML=offers.map(o=>'<article class="result"><strong>'+esc(o.titulo)+'</strong><p>'+esc(o.empresa||'Empresa no identificada')+' · '+esc(o.ubicacion||'Montevideo')+'<br>'+esc(o.fuente||'Fuente pública')+' · Coincidencia '+Number(o.puntaje_coincidencia||0)+'% · '+esc(o.estado||'nueva')+'</p><p>'+esc((o.descripcion||'').slice(0,500))+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Ver publicación original ↗</a> <button class="tab" data-applied="'+esc(o.id)+'">Marcar postulada</button></article>').join('');
+ box.innerHTML=offers.map(o=>'<article class="result"><strong>'+esc(o.titulo)+'</strong><p>'+esc(o.empresa||'Empresa no identificada')+' · '+esc(o.ubicacion||'Montevideo')+'<br>'+esc(o.fuente||'Fuente pública')+' · Coincidencia '+Number(o.puntaje_coincidencia||0)+'% · '+esc(o.estado||'nueva')+'</p><p>'+esc((o.descripcion||'').slice(0,500))+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Ver publicación original ↗</a> <button class="tab" data-analyze="'+esc(o.id)+'">Analizar requisitos</button> <button class="tab" data-applied="'+esc(o.id)+'">Marcar postulada</button></article>').join('');
 }
 async function loadOffers(){
  if(!currentUser)return;
@@ -163,12 +166,63 @@ $('saved').addEventListener('click',async e=>{
  else{let items=getSaved();items.splice(Number(id),1);localStorage.setItem('radarEmpleoSaved',JSON.stringify(items));drawSaved()}
 });
 $('liveResults').addEventListener('click',async e=>{
+ const analyzeId=e.target.dataset.analyze;if(analyzeId){await analyzeOffer(analyzeId);$('questionPanel').scrollIntoView({behavior:'smooth'});return}
  const id=e.target.dataset.applied;if(!id||!currentUser)return;
  const {error}=await supabase.from('empleo_ofertas').update({estado:'postulada'}).eq('id',id);
  if(error){alert(error.message);return}await loadOffers();
 });
 
 
+async function extractCvText(file){
+ const ext=(file.name.split('.').pop()||'').toLowerCase();
+ if(ext==='pdf'){
+  const bytes=await file.arrayBuffer();const pdf=await pdfjsLib.getDocument({data:bytes}).promise;let text='';
+  for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i);const content=await page.getTextContent();text+=' '+content.items.map(x=>x.str||'').join(' ')}
+  return text;
+ }
+ if(ext==='docx'){const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});return result.value||''}
+ if(ext==='doc') throw new Error('El formato DOC antiguo no permite extraer texto en este navegador. Guarda una copia en PDF o DOCX para analizar compatibilidad.');
+ return '';
+}
+const requirementRules=[
+ {key:'english',label:'Nivel de inglés requerido',terms:['ingles','english','bilingue','bilingual'],question:'¿Qué nivel de inglés tienes?'},
+ {key:'excel',label:'Excel / hojas de cálculo',terms:['excel','hojas de calculo','spreadsheet'],question:'¿Qué nivel de Excel tienes y qué funciones utilizas?'},
+ {key:'sap',label:'SAP / ERP',terms:['sap','erp','sistema de gestion'],question:'¿Tienes experiencia con SAP u otro sistema ERP? Indica cuál.'},
+ {key:'customs',label:'Gestión aduanera',terms:['aduana','despacho aduanero','gestion aduanera','documentacion aduanera'],question:'¿Tienes experiencia en gestión o documentación aduanera?'},
+ {key:'degree',label:'Título o formación específica',terms:['titulo universitario','licenciatura','doctor en medicina','medico especialista','posgrado','maestria'],question:'¿Cuentas con el título o formación específica solicitada? Indica cuál.'},
+ {key:'license',label:'Matrícula o habilitación profesional',terms:['matricula profesional','habilitacion profesional','registro profesional','habilitacion del ministerio'],question:'¿Tienes matrícula o habilitación profesional vigente?'},
+ {key:'experience',label:'Años de experiencia',terms:['anos de experiencia','años de experiencia','experiencia minima','experiencia comprobable'],question:'¿Cuántos años de experiencia tienes en esta función?'},
+ {key:'driving',label:'Licencia de conducir',terms:['libreta de conducir','licencia de conducir','permiso de conducir'],question:'¿Tienes licencia de conducir vigente? ¿De qué categoría?'},
+ {key:'shifts',label:'Disponibilidad horaria',terms:['turnos rotativos','horario nocturno','disponibilidad horaria','guardias'],question:'¿Tienes disponibilidad para los horarios o turnos indicados?'},
+ {key:'tools',label:'Herramientas o software específico',terms:['autocad','power bi','python','sql','software especifico'],question:'¿Qué experiencia tienes con las herramientas o programas solicitados?'}
+];
+function normText(v){return String(v||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')}
+function getMissingQuestions(offer){
+ const desc=normText((offer.titulo||'')+' '+(offer.descripcion||''));const cv=normText(cvText);
+ return requirementRules.filter(rule=>rule.terms.some(term=>desc.includes(normText(term)))&&!rule.terms.some(term=>cv.includes(normText(term)))).map(rule=>({...rule,value:'',state:'pendiente'}));
+}
+async function analyzeOffer(id){
+ const offer=offers.find(x=>String(x.id)===String(id));if(!offer)return;
+ activeQuestionOffer=offer;$('questionStatus').textContent='Oferta seleccionada: '+offer.titulo;
+ if(!cvText){$('questions').innerHTML='<p class="hint">Primero selecciona tu currículum PDF o DOCX para analizarlo en este dispositivo. No se enviará el texto del documento al servidor.</p>';return}
+ const missing=getMissingQuestions(offer);
+ if(!missing.length){$('questions').innerHTML='<p class="hint">No se detectaron requisitos adicionales fuera de tu currículum con las reglas actuales. Revisa igualmente la descripción original.</p>';return}
+ const {data:saved}=await supabase.from('empleo_respuestas').select('clave,respuesta,estado').eq('user_id',currentUser.id).eq('oferta_id',offer.id);
+ const prior=new Map((saved||[]).map(x=>[x.clave,x]));
+ $('questions').innerHTML=missing.map((q,i)=>{const old=prior.get(q.key)||{};return '<div class="result" style="margin-top:9px"><strong>'+esc(q.label)+'</strong><p>'+esc(q.question)+'</p><textarea data-answer="'+esc(q.key)+'" placeholder="Escribe tu respuesta (opcional)">'+esc(old.respuesta||'')+'</textarea><label class="field">Tu situación</label><select data-state="'+esc(q.key)+'"><option value="pendiente" '+((old.estado||'pendiente')==='pendiente'?'selected':'')+'>Aún no respondí</option><option value="confirmado" '+(old.estado==='confirmado'?'selected':'')+'>Sí, lo tengo</option><option value="no_lo_tengo" '+(old.estado==='no_lo_tengo'?'selected':'')+'>No lo tengo</option><option value="no_se" '+(old.estado==='no_se'?'selected':'')+'>No estoy seguro</option></select></div>'}).join('')+'<button class="btn full" id="saveAnswers">Guardar respuestas</button>';
+ $('saveAnswers').addEventListener('click',saveAnswers);
+}
+async function saveAnswers(){
+ if(!activeQuestionOffer||!currentUser)return;
+ const nodes=[...$('questions').querySelectorAll('[data-answer]')];let failed=false;
+ for(const node of nodes){const key=node.dataset.answer;const state=$('questions').querySelector('[data-state="'+key+'"]').value;const question=requirementRules.find(x=>x.key===key)?.question||key;const response=node.value.trim();
+  const {data:existing}=await supabase.from('empleo_respuestas').select('id').eq('user_id',currentUser.id).eq('oferta_id',activeQuestionOffer.id).eq('clave',key).maybeSingle();
+  const payload={user_id:currentUser.id,oferta_id:activeQuestionOffer.id,clave:key,pregunta:question,respuesta:response,estado:state,actualizado_en:new Date().toISOString()};
+  const result=existing?.id?await supabase.from('empleo_respuestas').update(payload).eq('id',existing.id):await supabase.from('empleo_respuestas').insert(payload);
+  if(result.error){failed=true;$('questionStatus').textContent='No se pudo guardar una respuesta: '+result.error.message;break}
+ }
+ if(!failed)$('questionStatus').textContent='Respuestas guardadas para esta oferta. Las respuestas no se envían al empleador automáticamente.';
+}
 async function loadCv(){
  if(!currentUser)return;
  const {data,error}=await supabase.storage.from('empleo-cv').list(currentUser.id,{limit:30,sortBy:{column:'created_at',order:'desc'}});
@@ -183,10 +237,12 @@ $('uploadCv').addEventListener('click',async()=>{
  if(file.size>8*1024*1024){$('cvStatus').textContent='El archivo supera el máximo de 8 MB.';return}
  const ext=(file.name.split('.').pop()||'').toLowerCase();if(!['pdf','doc','docx'].includes(ext)){$('cvStatus').textContent='Formato no permitido.';return}
  const safe=file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g,'_'),path=currentUser.id+'/'+Date.now()+'-'+safe;
- $('uploadCv').disabled=true;$('cvStatus').textContent='Guardando currículum…';
+ $('uploadCv').disabled=true;$('cvStatus').textContent='Analizando texto del currículum en este dispositivo…';
+ try{cvText=await extractCvText(file)}catch(e){$('uploadCv').disabled=false;$('cvStatus').textContent=e.message;return}
+ $('cvStatus').textContent='Guardando currículum privado…';
  const {error}=await supabase.storage.from('empleo-cv').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});
  $('uploadCv').disabled=false;if(error){$('cvStatus').textContent='No se pudo guardar: '+error.message;return}
- cvPath=path;cvFileName=file.name;$('cvStatus').textContent='Currículum guardado de forma privada: '+file.name;
+ cvPath=path;cvFileName=file.name;$('cvStatus').textContent='Currículum guardado de forma privada y analizado localmente: '+file.name;
 });
 
 renderPlatforms();drawSaved();refreshSession();
