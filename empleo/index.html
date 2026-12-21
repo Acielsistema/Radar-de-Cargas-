@@ -228,7 +228,7 @@ async function loadCv(){
  const {data,error}=await supabase.storage.from('empleo-cv').list(currentUser.id,{limit:30,sortBy:{column:'created_at',order:'desc'}});
  if(error){$('cvStatus').textContent='No se pudo consultar el CV: '+error.message;return}
  const latest=(data||[]).filter(x=>x.name&&!x.name.startsWith('.')).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0))[0];
- if(latest){cvPath=currentUser.id+'/'+latest.name;cvFileName=latest.name;$('cvStatus').textContent='Currículum guardado de forma privada: '+latest.name}
+ if(latest){cvPath=currentUser.id+'/'+latest.name;cvFileName=latest.name;$('cvStatus').textContent='Currículum guardado. Preparando análisis local…';const {data:blob,error:downloadError}=await supabase.storage.from('empleo-cv').download(cvPath);if(!downloadError&&blob){try{const file=new File([blob],latest.name,{type:blob.type||'application/octet-stream'});cvText=await extractCvText(file);$('cvStatus').textContent='Currículum privado cargado y analizado localmente: '+latest.name}catch(e){$('cvStatus').textContent='CV guardado. Para analizarlo, vuelve a adjuntar una copia PDF o DOCX.'}}else{$('cvStatus').textContent='CV guardado de forma privada; no se pudo abrir para analizarlo.'}}
  else{$('cvStatus').textContent='Todavía no has adjuntado tu currículum.'}
 }
 $('uploadCv').addEventListener('click',async()=>{
