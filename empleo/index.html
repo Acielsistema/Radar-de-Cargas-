@@ -24,6 +24,12 @@ footer{color:var(--muted);font-size:11px;text-align:center;margin-top:26px;line-
 <header class="top"><img class="logo" src="./icon.svg" alt=""><div><div class="eyebrow">RADAR PROFESIONAL</div><h1>Radar de Empleo</h1></div></header>
 <p class="sub">Comercio exterior · Montevideo, Uruguay</p>
 <section class="hero"><h2>Tu próxima oportunidad empieza aquí.</h2><p>Busca cargos de comercio exterior aunque la empresa utilice otro nombre para el puesto. Accede a las publicaciones originales y postúlate desde la plataforma de origen.</p><div class="chips"><span class="chip">Importaciones</span><span class="chip">Exportaciones</span><span class="chip">Aduana</span><span class="chip">Logística internacional</span><span class="chip">Compras internacionales</span></div></section>
+<section class="panel" id="accountPanel"><h3>Mi cuenta y sincronización</h3>
+<p class="hint" id="accountStatus">Inicia sesión para guardar tus ofertas en Supabase y sincronizarlas.</p>
+<label class="field" for="email">Correo</label><input id="email" type="email" value="acielsistema@gmail.com" autocomplete="username">
+<label class="field" for="password">Contraseña de Supabase</label><input id="password" type="password" autocomplete="current-password" placeholder="Tu contraseña (no la compartas aquí)">
+<div class="row"><button class="btn full" id="login">Iniciar sesión</button><button class="btn secondary full" id="logout" style="display:none">Cerrar sesión</button></div>
+<p class="hint">La contraseña se introduce directamente aquí, en la aplicación conectada a Supabase. No la envíes por el chat.</p></section>
 <section class="panel"><h3>Configurar búsqueda</h3>
 <label class="field" for="terms">Cargo o palabra clave</label><input id="terms" value="analista comercio exterior" placeholder="Ej. analista de importaciones">
 <div class="row"><div><label class="field" for="place">Ubicación</label><input id="place" value="Montevideo, Uruguay"></div><div><label class="field" for="seniority">Experiencia</label><select id="seniority"><option value="">Todos los niveles</option><option>Junior</option><option>Sin experiencia</option><option>Semi senior</option><option>Senior</option></select></div></div>
@@ -32,11 +38,13 @@ footer{color:var(--muted);font-size:11px;text-align:center;margin-top:26px;line-
 </section>
 <section class="panel"><h3>Buscar por especialidad</h3><div class="tabs" id="specialties"></div></section>
 <section class="panel"><h3>Fuentes de empleo</h3><div class="platforms" id="platforms"></div></section>
-<section class="panel"><h3>Mis ofertas guardadas <span id="count" style="color:var(--mint)">(0)</span></h3><div id="saved" class="results"><div class="empty">Todavía no guardaste ofertas. Guarda aquí los enlaces que quieras revisar.</div></div></section>
+<section class="panel"><h3>Ofertas encontradas automáticamente</h3><div id="liveResults" class="results"><div class="empty">Inicia sesión y pulsa Buscar para consultar nuevas ofertas.</div></div></section>\n<section class="panel"><h3>Mis ofertas guardadas <span id="count" style="color:var(--mint)">(0)</span></h3><div id="saved" class="results"><div class="empty">Todavía no guardaste ofertas. Guarda aquí los enlaces que quieras revisar.</div></div></section>
 <section class="panel"><h3>Guardar una oferta encontrada</h3><label class="field" for="jobtitle">Nombre del puesto</label><input id="jobtitle" placeholder="Ej. Analista de Importaciones"><label class="field" for="joburl">Enlace de la publicación</label><input id="joburl" type="url" placeholder="https://..."><button class="btn secondary full" id="save">＋ Guardar oferta</button></section>
 <footer>Radar de Empleo · Herramienta personal de búsqueda.<br>Las fuentes pueden cambiar sus resultados, exigir cuenta o limitar el acceso automatizado. Verifica siempre que la vacante siga abierta.</footer>
 </main>
-<script>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const supabase = createClient("https://jqjxebjhtyjpyscuiitu.supabase.co","sb_publishable_kcgEGP1AG5trN2J8wUJQaQ_1Co5nLFU");
 const sources=[
 ['LinkedIn','linkedin.com/jobs','site:linkedin.com/jobs'],
 ['Buscojobs','buscojobs.com.uy','site:buscojobs.com.uy'],
@@ -52,18 +60,82 @@ const sources=[
 ];
 const specialties=['Analista de comercio exterior','Analista de importaciones','Analista de exportaciones','Asistente de comercio exterior','Operador de comercio internacional','Analista de logística internacional','Compras internacionales','Documentación aduanera','Supply chain e importaciones','Despachante / auxiliar de aduana'];
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let currentUser=null, offers=[];
 function queryUrl(source,term,place,level){let q=[term,place,level].filter(Boolean).join(' ');if(source[2])q=source[2]+' '+q;let base=source[1]==='Google'?'https://www.google.com/search?q=':source[1]==='Bing'?'https://www.bing.com/search?q=':'https://www.google.com/search?q=';return base+encodeURIComponent(q)}
-function renderPlatforms(){ $('platforms').innerHTML=sources.map((s,i)=>'<a class="platform" target="_blank" rel="noopener" href="'+queryUrl(s,$('terms').value,$('place').value,$('seniority').value)+'"><b>'+s[0]+'</b><small>Buscar publicaciones ↗</small></a>').join('')}
-function runSearch(term){$('terms').value=term;renderPlatforms();let links=sources.map(s=>queryUrl(s,term,$('place').value,$('seniority').value));links.forEach((u,i)=>{if(i===0)window.open(u,'_blank','noopener');});$('platforms').scrollIntoView({behavior:'smooth',block:'center'});$('platforms').querySelectorAll('a').forEach((a,i)=>{a.href=links[i]});}
-$('search').addEventListener('click',()=>{renderPlatforms();const first=queryUrl(sources[9],$('terms').value,$('place').value,$('seniority').value);window.open(first,'_blank','noopener');$('platforms').scrollIntoView({behavior:'smooth',block:'center'});});
+function renderPlatforms(){ $('platforms').innerHTML=sources.map((s)=>'<a class="platform" target="_blank" rel="noopener" href="'+queryUrl(s,$('terms').value,$('place').value,$('seniority').value)+'"><b>'+s[0]+'</b><small>Buscar publicaciones ↗</small></a>').join('')}
+function drawOffers(){
+ const box=$('liveResults');
+ if(!offers.length){box.innerHTML='<div class="empty">Todavía no hay ofertas guardadas. Pulsa Buscar ofertas automáticamente.</div>';return}
+ box.innerHTML=offers.map(o=>'<article class="result"><strong>'+esc(o.titulo)+'</strong><p>'+esc(o.empresa||'Empresa no identificada')+' · '+esc(o.ubicacion||'Montevideo')+'<br>'+esc(o.fuente||'Fuente pública')+' · Coincidencia '+Number(o.puntaje_coincidencia||0)+'% · '+esc(o.estado||'nueva')+'</p><p>'+esc((o.descripcion||'').slice(0,500))+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Ver publicación original ↗</a> <button class="tab" data-applied="'+esc(o.id)+'">Marcar postulada</button></article>').join('');
+}
+async function loadOffers(){
+ if(!currentUser)return;
+ const {data,error}=await supabase.from('empleo_ofertas').select('*').order('puntaje_coincidencia',{ascending:false}).order('publicado_en',{ascending:false});
+ if(error){$('accountStatus').textContent='Error al cargar: '+error.message;return}
+ offers=data||[];drawOffers();drawSaved();
+}
+async function refreshSession(){
+ const {data}=await supabase.auth.getSession();currentUser=data.session?.user||null;
+ $('accountStatus').textContent=currentUser?'Sesión activa: '+currentUser.email+' · Ofertas sincronizadas en la nube.':'Inicia sesión para guardar tus ofertas en Supabase y sincronizarlas.';
+ $('login').style.display=currentUser?'none':'block';$('logout').style.display=currentUser?'block':'none';
+ $('password').style.display=currentUser?'none':'block';
+ if(currentUser)await loadOffers();
+}
+$('login').addEventListener('click',async()=>{
+ const email=$('email').value.trim(),password=$('password').value;
+ if(!email||!password){$('accountStatus').textContent='Escribe tu correo y contraseña.';return}
+ $('login').disabled=true;$('accountStatus').textContent='Conectando…';
+ const {error}=await supabase.auth.signInWithPassword({email,password});
+ $('login').disabled=false;
+ if(error){$('accountStatus').textContent='No se pudo iniciar sesión: '+error.message;return}
+ $('password').value='';await refreshSession();
+});
+$('logout').addEventListener('click',async()=>{await supabase.auth.signOut();offers=[];drawOffers();await refreshSession()});
+$('search').addEventListener('click',async()=>{
+ renderPlatforms();
+ if(!currentUser){$('accountStatus').textContent='Inicia sesión antes de buscar y guardar ofertas.';$('accountPanel').scrollIntoView({behavior:'smooth'});return}
+ $('liveResults').innerHTML='<div class="empty">Buscando publicaciones recientes…</div>';
+ $('search').disabled=true;
+ const {data,error}=await supabase.functions.invoke('buscar-empleos',{body:{}});
+ $('search').disabled=false;
+ if(error){$('liveResults').innerHTML='<div class="empty">No se pudo completar la búsqueda: '+esc(error.message)+'. Comprueba tu sesión e inténtalo otra vez.</div>';return}
+ if(data?.error){$('liveResults').innerHTML='<div class="empty">'+esc(data.error)+'</div>';return}
+ await loadOffers();
+ $('liveResults').scrollIntoView({behavior:'smooth',block:'start'});
+ if(data?.mensaje)$('accountStatus').textContent=data.mensaje+' · '+(data.encontrados||0)+' nuevas encontradas.';
+});
 $('specialties').innerHTML=specialties.map((s,i)=>'<button class="tab '+(!i?'active':'')+'" type="button">'+s+'</button>').join('');
 $('specialties').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));e.target.classList.add('active');$('terms').value=e.target.textContent;renderPlatforms()});
 ['terms','place','seniority'].forEach(id=>$(id).addEventListener('input',renderPlatforms));
+$('save').addEventListener('click',async()=>{
+ let title=$('jobtitle').value.trim(),url=$('joburl').value.trim();
+ if(!title||!/^https?:\/\//i.test(url)){alert('Escribe el puesto y un enlace válido (https://).');return}
+ if(currentUser){
+  const {error}=await supabase.from('empleo_ofertas').insert({user_id:currentUser.id,titulo:title,url,fuente:'Guardada manualmente',ubicacion:$('place').value});
+  if(error){alert('No se pudo guardar: '+error.message);return}
+  await loadOffers();
+ }else{
+  let items=getSaved();items.unshift({title,url});localStorage.setItem('radarEmpleoSaved',JSON.stringify(items));drawSaved();
+ }
+ $('jobtitle').value='';$('joburl').value='';
+});
 function getSaved(){try{return JSON.parse(localStorage.getItem('radarEmpleoSaved')||'[]')}catch{return []}}
-function drawSaved(){let items=getSaved();$('count').textContent='('+items.length+')';$('saved').innerHTML=items.length?items.map((x,i)=>'<div class="saved-item"><div><strong>'+esc(x.title)+'</strong><br><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Abrir publicación ↗</a></div><button class="tab" data-del="'+i+'">Quitar</button></div>').join(''):'<div class="empty">Todavía no guardaste ofertas.</div>'}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-$('save').addEventListener('click',()=>{let title=$('jobtitle').value.trim(),url=$('joburl').value.trim();if(!title||!/^https?:\/\//i.test(url)){alert('Escribe el puesto y un enlace válido (https://).');return}let items=getSaved();items.unshift({title,url});localStorage.setItem('radarEmpleoSaved',JSON.stringify(items));$('jobtitle').value='';$('joburl').value='';drawSaved()});
-$('saved').addEventListener('click',e=>{let i=e.target.dataset.del;if(i===undefined)return;let items=getSaved();items.splice(Number(i),1);localStorage.setItem('radarEmpleoSaved',JSON.stringify(items));drawSaved()});
-renderPlatforms();drawSaved();
+function drawSaved(){
+ let items=currentUser?offers.map(o=>({title:o.titulo,url:o.url,id:o.id})):getSaved();
+ $('count').textContent='('+items.length+')';
+ $('saved').innerHTML=items.length?items.map((x,i)=>'<div class="saved-item"><div><strong>'+esc(x.title)+'</strong><br><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Abrir publicación ↗</a></div><button class="tab" data-del="'+esc(x.id||i)+'">Quitar</button></div>').join(''):'<div class="empty">Todavía no guardaste ofertas.</div>';
+}
+$('saved').addEventListener('click',async e=>{
+ const id=e.target.dataset.del;if(id===undefined)return;
+ if(currentUser){const {error}=await supabase.from('empleo_ofertas').delete().eq('id',id);if(error){alert(error.message);return}await loadOffers()}
+ else{let items=getSaved();items.splice(Number(id),1);localStorage.setItem('radarEmpleoSaved',JSON.stringify(items));drawSaved()}
+});
+$('liveResults').addEventListener('click',async e=>{
+ const id=e.target.dataset.applied;if(!id||!currentUser)return;
+ const {error}=await supabase.from('empleo_ofertas').update({estado:'postulada'}).eq('id',id);
+ if(error){alert(error.message);return}await loadOffers();
+});
+renderPlatforms();drawSaved();refreshSession();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
