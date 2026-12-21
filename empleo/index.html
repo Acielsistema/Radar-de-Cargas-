@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101b2d"><meta name="description" content="Radar de oportunidades laborales en comercio exterior en Montevideo.">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml">
+<title>Radar de Empleo · Comercio Exterior</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e31;--panel2:#182840;--line:#293b54;--txt:#edf4ff;--muted:#9fb0c7;--mint:#62e0bd;--blue:#8bb9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#1b3651 0,transparent 42%),var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:900px;margin:auto;padding:22px 16px 60px}.top{display:flex;align-items:center;gap:12px}.logo{width:48px;height:48px}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--mint);font-weight:800}.top h1{font-size:21px;margin:2px 0}.sub{color:var(--muted);margin:5px 0 20px;line-height:1.5}
+.hero{background:linear-gradient(135deg,#172d43,#142238);border:1px solid var(--line);border-radius:20px;padding:19px;margin-bottom:16px}.hero h2{font-size:24px;margin:0 0 6px}.hero p{color:var(--muted);margin:0;line-height:1.5}.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.chip{font-size:12px;color:#c9d8eb;border:1px solid #3a506b;border-radius:30px;padding:6px 10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin:14px 0}.panel h3{font-size:16px;margin:0 0 12px}.field{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}input,select{width:100%;background:#0b1525;color:var(--txt);border:1px solid #344861;border-radius:10px;padding:12px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--mint)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;background:var(--mint);color:#08241f;border:0;border-radius:11px;padding:12px 15px;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer}.btn.secondary{background:#213650;color:var(--txt);border:1px solid #3b5471}.btn.full{width:100%;margin-top:14px}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 0 0}
+.platforms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.platform{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:var(--txt);display:block}.platform b{display:block;font-size:13px}.platform small{color:var(--muted);font-size:11px}.platform:active{border-color:var(--mint)}
+.results{display:grid;gap:9px}.result{padding:13px;background:var(--panel2);border:1px solid var(--line);border-radius:12px}.result strong{display:block;font-size:14px}.result p{font-size:12px;color:var(--muted);margin:5px 0 10px}.result a{color:var(--mint);font-size:12px;font-weight:700;text-decoration:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tab{border:1px solid var(--line);background:transparent;color:var(--muted);padding:8px 11px;border-radius:30px}.tab.active{background:#1e3b50;color:var(--mint);border-color:#3b806f}
+.saved-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.saved-item:last-child{border:0}.saved-item a{color:var(--mint);font-size:12px}.empty{color:var(--muted);font-size:13px;padding:8px 0}
+footer{color:var(--muted);font-size:11px;text-align:center;margin-top:26px;line-height:1.6}
+@media(min-width:650px){.platforms{grid-template-columns:repeat(3,1fr)}main{padding-top:30px}}
+</style>
+</head>
+<body><main>
+<header class="top"><img class="logo" src="./icon.svg" alt=""><div><div class="eyebrow">RADAR PROFESIONAL</div><h1>Radar de Empleo</h1></div></header>
+<p class="sub">Comercio exterior · Montevideo, Uruguay</p>
+<section class="hero"><h2>Tu próxima oportunidad empieza aquí.</h2><p>Busca cargos de comercio exterior aunque la empresa utilice otro nombre para el puesto. Accede a las publicaciones originales y postúlate desde la plataforma de origen.</p><div class="chips"><span class="chip">Importaciones</span><span class="chip">Exportaciones</span><span class="chip">Aduana</span><span class="chip">Logística internacional</span><span class="chip">Compras internacionales</span></div></section>
+<section class="panel"><h3>Configurar búsqueda</h3>
+<label class="field" for="terms">Cargo o palabra clave</label><input id="terms" value="analista comercio exterior" placeholder="Ej. analista de importaciones">
+<div class="row"><div><label class="field" for="place">Ubicación</label><input id="place" value="Montevideo, Uruguay"></div><div><label class="field" for="seniority">Experiencia</label><select id="seniority"><option value="">Todos los niveles</option><option>Junior</option><option>Sin experiencia</option><option>Semi senior</option><option>Senior</option></select></div></div>
+<button class="btn full" id="search">⌕ Buscar ofertas en todas las fuentes</button>
+<p class="hint">Se abrirán búsquedas dirigidas a cada portal. Los resultados y la postulación se consultan en el sitio original; no se requiere compartir contraseñas.</p>
+</section>
+<section class="panel"><h3>Buscar por especialidad</h3><div class="tabs" id="specialties"></div></section>
+<section class="panel"><h3>Fuentes de empleo</h3><div class="platforms" id="platforms"></div></section>
+<section class="panel"><h3>Mis ofertas guardadas <span id="count" style="color:var(--mint)">(0)</span></h3><div id="saved" class="results"><div class="empty">Todavía no guardaste ofertas. Guarda aquí los enlaces que quieras revisar.</div></div></section>
+<section class="panel"><h3>Guardar una oferta encontrada</h3><label class="field" for="jobtitle">Nombre del puesto</label><input id="jobtitle" placeholder="Ej. Analista de Importaciones"><label class="field" for="joburl">Enlace de la publicación</label><input id="joburl" type="url" placeholder="https://..."><button class="btn secondary full" id="save">＋ Guardar oferta</button></section>
+<footer>Radar de Empleo · Herramienta personal de búsqueda.<br>Las fuentes pueden cambiar sus resultados, exigir cuenta o limitar el acceso automatizado. Verifica siempre que la vacante siga abierta.</footer>
+</main>
+<script>
+const sources=[
+['LinkedIn','linkedin.com/jobs','site:linkedin.com/jobs'],
+['Buscojobs','buscojobs.com.uy','site:buscojobs.com.uy'],
+['Computrabajo','uy.computrabajo.com','site:uy.computrabajo.com'],
+['Indeed','uy.indeed.com','site:uy.indeed.com'],
+['Gallito Trabajo','gallito.com.uy','site:gallito.com.uy'],
+['Advice',' advice.com.uy','site:advice.com.uy'],
+['Manpower','manpowergroup.com.uy','site:manpowergroup.com.uy'],
+['Smart Talent','smarttalent.uy','site:smarttalent.uy'],
+['Uruguay Concursa','uruguayconcursa.gub.uy','site:uruguayconcursa.gub.uy'],
+['Google · todas las webs','Google',''],
+['Bing · todas las webs','Bing','']
+];
+const specialties=['Analista de comercio exterior','Analista de importaciones','Analista de exportaciones','Asistente de comercio exterior','Operador de comercio internacional','Analista de logística internacional','Compras internacionales','Documentación aduanera','Supply chain e importaciones','Despachante / auxiliar de aduana'];
+const $=id=>document.getElementById(id);
+function queryUrl(source,term,place,level){let q=[term,place,level].filter(Boolean).join(' ');if(source[2])q=source[2]+' '+q;let base=source[1]==='Google'?'https://www.google.com/search?q=':source[1]==='Bing'?'https://www.bing.com/search?q=':'https://www.google.com/search?q=';return base+encodeURIComponent(q)}
+function renderPlatforms(){ $('platforms').innerHTML=sources.map((s,i)=>'<a class="platform" target="_blank" rel="noopener" href="'+queryUrl(s,$('terms').value,$('place').value,$('seniority').value)+'"><b>'+s[0]+'</b><small>Buscar publicaciones ↗</small></a>').join('')}
+function runSearch(term){$('terms').value=term;renderPlatforms();let links=sources.map(s=>queryUrl(s,term,$('place').value,$('seniority').value));links.forEach((u,i)=>{if(i===0)window.open(u,'_blank','noopener');});$('platforms').scrollIntoView({behavior:'smooth',block:'center'});$('platforms').querySelectorAll('a').forEach((a,i)=>{a.href=links[i]});}
+$('search').addEventListener('click',()=>{renderPlatforms();const first=queryUrl(sources[9],$('terms').value,$('place').value,$('seniority').value);window.open(first,'_blank','noopener');$('platforms').scrollIntoView({behavior:'smooth',block:'center'});});
+$('specialties').innerHTML=specialties.map((s,i)=>'<button class="tab '+(!i?'active':'')+'" type="button">'+s+'</button>').join('');
+$('specialties').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')return;document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));e.target.classList.add('active');$('terms').value=e.target.textContent;renderPlatforms()});
+['terms','place','seniority'].forEach(id=>$(id).addEventListener('input',renderPlatforms));
+function getSaved(){try{return JSON.parse(localStorage.getItem('radarEmpleoSaved')||'[]')}catch{return []}}
+function drawSaved(){let items=getSaved();$('count').textContent='('+items.length+')';$('saved').innerHTML=items.length?items.map((x,i)=>'<div class="saved-item"><div><strong>'+esc(x.title)+'</strong><br><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Abrir publicación ↗</a></div><button class="tab" data-del="'+i+'">Quitar</button></div>').join(''):'<div class="empty">Todavía no guardaste ofertas.</div>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('save').addEventListener('click',()=>{let title=$('jobtitle').value.trim(),url=$('joburl').value.trim();if(!title||!/^https?:\/\//i.test(url)){alert('Escribe el puesto y un enlace válido (https://).');return}let items=getSaved();items.unshift({title,url});localStorage.setItem('radarEmpleoSaved',JSON.stringify(items));$('jobtitle').value='';$('joburl').value='';drawSaved()});
+$('saved').addEventListener('click',e=>{let i=e.target.dataset.del;if(i===undefined)return;let items=getSaved();items.splice(Number(i),1);localStorage.setItem('radarEmpleoSaved',JSON.stringify(items));drawSaved()});
+renderPlatforms();drawSaved();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
