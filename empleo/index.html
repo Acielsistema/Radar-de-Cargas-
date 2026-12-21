@@ -126,7 +126,7 @@ function expandedLinks(){
 function drawOffers(){
  const box=$('liveResults');
  if(!offers.length){box.innerHTML='<div class="empty">No se recuperaron vacantes automáticamente. Puedes abrir las búsquedas ampliadas por especialidad que aparecen debajo.</div>'+expandedLinks();return}
- box.innerHTML=offers.map(o=>'<article class="result"><strong>'+esc(o.titulo)+'</strong><p>'+esc(o.ubicacion||'Uruguay')+' · '+esc(o.fuente||'Fuente pública')+'</p><p>'+esc((o.descripcion||'').slice(0,350))+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Ver oferta original ↗</a></article>').join('')+expandedLinks();
+ box.innerHTML=offers.map(o=>'<article class="result"><strong>'+esc(o.titulo)+'</strong><p>'+esc(o.ubicacion||'Uruguay')+' · '+esc(o.fuente||'Fuente pública')+'</p>'+(o.coincidencias?.length?'<p>Coincide con tu CV: '+esc(o.coincidencias.join(', '))+'</p>':'')+'<p>'+esc((o.descripcion||'').slice(0,350))+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Ver oferta original ↗</a></article>').join('')+expandedLinks();
 }
 async function loadOffers(){
  if(!currentUser)return;
@@ -177,7 +177,11 @@ $('search').addEventListener('click',async()=> {
   $('liveResults').innerHTML='<div class="empty">No se pudo buscar: '+esc(data?.error||error.message)+'. Inténtalo otra vez.</div>';
   return;
  }
- offers=data.ofertas||[];
+ offers=(data.ofertas||[]).map(o=>{
+  const title=normText(o.titulo), cv=normText(cvText);
+  const matched=specialtyRules.filter(r=>detectedSpecialties.includes(r.name)).flatMap(r=>r.terms).filter(t=>title.includes(normText(t))&&cv.includes(normText(t)));
+  return {...o,coincidencias:[...new Set(matched)],puntaje_coincidencia:(o.puntaje_coincidencia||0)+matched.length*12};
+ }).sort((a,b)=>b.puntaje_coincidencia-a.puntaje_coincidencia);
  drawOffers();
  $('accountStatus').textContent=data.mensaje||'Búsqueda terminada.';
  $('detectedStatus').textContent=data.nota||'Abre cada publicación para confirmar los detalles.';
