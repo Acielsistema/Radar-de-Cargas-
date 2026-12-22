@@ -34,7 +34,7 @@ label{font-weight:bold;font-size:14px}
 
 <header>
 <h2>🚚 Radar de Cargas</h2>
-<p>Encontramos clientes que necesitan contratar un flete urgente · Montevideo</p>
+<p>Empresas que necesitan transporte tercerizado · Montevideo</p>
 </header>
 
 <main>
@@ -52,7 +52,7 @@ label{font-weight:bold;font-size:14px}
 <div class="card">
 <div class="row">
 <button onclick="showForm()">+ Nueva oportunidad</button>
-<button class="green" onclick="buscarPedidosUrgentes()">Buscar pedidos urgentes ahora</button>
+<button class="green" onclick="buscarPedidosUrgentes()">Buscar empresas ahora</button>
 <button class="gray" onclick="logout()">Cerrar sesión</button>
 <p id="scanMessage" class="small">La búsqueda automática se ejecuta al iniciar sesión.</p>
 </div>
@@ -61,15 +61,15 @@ label{font-weight:bold;font-size:14px}
 </div>
 
 <div id="form" class="card hidden">
-<h3>Registrar solicitud de cliente que necesita flete</h3><p class="small">Solo pedidos de clientes que necesitan contratar transporte de mercadería.</p>
-<label>Pedido de flete</label>
-<input id="titulo" placeholder="Ej. Necesito un flete para trasladar mercadería hoy" required>
+<h3>Registrar oportunidad empresarial</h3><p class="small">Registra empresas que buscan transporte de mercadería o proveedores logísticos.</p>
+<label>Empresa y solicitud</label>
+<input id="titulo" placeholder="Ej. Distribuidora busca transporte tercerizado" required>
 <label>Plataforma</label>
 <select id="plataforma">
 <option>Facebook</option>
 <option>Instagram</option>
 <option>LinkedIn</option>
-<option>Otra</option>
+<option>Web</option><option>Otra</option>
 </select>
 <label>Descripción</label>
 <textarea id="descripcion"></textarea>
@@ -86,7 +86,7 @@ label{font-weight:bold;font-size:14px}
 <label>Teléfono o WhatsApp</label>
 <input id="telefono" placeholder="099123456">
 <label>Confirmación</label>
-<label><input id="confirmUrgente" type="checkbox" style="width:auto"> Confirmo que es un cliente que necesita contratar un flete urgente</label>
+<label><input id="confirmUrgente" type="checkbox" style="width:auto"> Confirmo que es una empresa que necesita contratar transporte</label>
 <label>Estado</label>
 <select id="estado">
 <option>Nueva</option>
@@ -101,7 +101,7 @@ label{font-weight:bold;font-size:14px}
 </div>
 
 <div class="card">
-<h3>Clientes que necesitan un flete</h3><p class="small">Solo se muestran clientes que solicitan un flete; se excluyen fleteros ofreciendo sus servicios.</p>
+<h3>Empresas que necesitan transporte</h3><p class="small">Prioridad: contratos y servicios recurrentes. Verifica vigencia y contacto en la publicación original.</p>
 <input id="search" placeholder="Buscar..." oninput="render()">
 <select id="filter" onchange="render()">
 <option value="">Todas las plataformas</option>
@@ -162,12 +162,12 @@ function hideForm(){document.getElementById("form").classList.add("hidden");}
 
 async function buscarPedidosUrgentes(){
  const msg=document.getElementById("scanMessage");
- if(msg)msg.textContent="Buscando pedidos urgentes públicos...";
+ if(msg)msg.textContent="Buscando oportunidades empresariales públicas...";
  const {data,error}=await db.functions.invoke("buscar-oportunidades",{body:{}});
  if(error){if(msg)msg.textContent="No se pudo completar la búsqueda: "+error.message;return;}
  const encontrados=Number(data?.encontrados||0);
  const nuevos=Number(data?.nuevos_guardados||0);
- if(msg)msg.textContent=(data?.mensaje||"Búsqueda finalizada.")+" Encontrados: "+encontrados+". Nuevos guardados: "+nuevos+". Fuentes: "+((data?.fuentes||[]).join(", ")||"Google Noticias RSS")+".";
+ if(msg)msg.textContent=(data?.mensaje||"Búsqueda finalizada.")+" Encontrados: "+encontrados+". Nuevos guardados: "+nuevos+". Fuentes: "+((data?.fuentes||[]).join(", ")||"Búsqueda web")+".";
 
  if(msg && data?.diagnostico){const d=data.diagnostico;msg.textContent+=" Consultas: "+d.consultas+"; respuestas: "+d.respuestas+"; publicaciones recibidas: "+d.recibidos+"; descartadas por criterios: "+d.descartados+".";}
  await loadRecords();
@@ -191,11 +191,10 @@ async function saveOpportunity(){
  const clienteBusca=/necesito|necesitamos|busco|buscamos|preciso|precisamos|se necesita|se busca|requiero|contratar|alguien que|quien me puede/.test(normalizado);
  const ofrece=/ofrezco|ofrecemos|realizo|realizamos|hago fletes|hacemos fletes|servicio de flete|servicios de flete|fletes disponibles|fletero disponible|camioneta disponible|transporte propio|a las ordenes/.test(normalizado);
  const excluido=/cadeteria|delivery|reparto|repartidor|documentos|paqueteria|mensajeria|chofer|conductor|oferta laboral/.test(normalizado);
- if(!titulo){alert("Describe el pedido de flete.");return;}
- if(!document.getElementById("confirmUrgente").checked){alert("Confirma que es un pedido urgente de flete.");return;}
- if(!urgente){alert("Debe mencionar urgencia: hoy, ahora, urgente, inmediato o cuanto antes.");return;}
- if(!clienteBusca||!flete||!mercaderia||ofrece||excluido){alert("Solo se admiten publicaciones de clientes que necesitan contratar un flete para mercadería. No se admiten fleteros ofreciendo servicios.");return;}
- if(!titulo.startsWith("URGENTE | "))titulo="URGENTE | "+titulo;
+ if(!titulo){alert("Indica la empresa y la solicitud.");return;}
+ if(!document.getElementById("confirmUrgente").checked){alert("Confirma que la empresa necesita transporte.");return;}
+ if(!clienteBusca||!flete||ofrece||/cadeteria|delivery|paqueteria|mensajeria|vacante|empleo/.test(normalizado)){alert("Registra una solicitud empresarial de transporte, no una oferta de fletero o empleo.");return;}
+ if(!titulo.startsWith("EMPRESA | "))titulo="EMPRESA | "+titulo;
  const phone=document.getElementById("telefono").value.replace(/\D/g,"");
  const whatsapp=phone?"https://wa.me/598"+phone.replace(/^598/,""):null;
  const peso=document.getElementById("peso").value;
@@ -237,7 +236,7 @@ function render(){
   const excluido=/cadeteria|delivery|reparto|repartidor|documentos|paqueteria|mensajeria|chofer|conductor|oferta laboral/.test(normalizado);
   return (!platform||r.plataforma===platform)&&(!status||r.estado===status)&&t.includes(q);
  });
- document.getElementById("total").textContent=filtered.length+" pedidos urgentes de fletes";
+ document.getElementById("total").textContent=filtered.length+" oportunidades empresariales";
  const container=document.getElementById("opportunities");
  container.innerHTML="";
  filtered.forEach(r=>{
