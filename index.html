@@ -234,7 +234,7 @@ function render(){
   const clienteBusca=/necesito|necesitamos|busco|buscamos|preciso|precisamos|se necesita|se busca|requiero|contratar|alguien que|quien me puede/.test(normalizado);
   const ofrece=/ofrezco|ofrecemos|realizo|realizamos|hago fletes|hacemos fletes|servicio de flete|servicios de flete|fletes disponibles|fletero disponible|camioneta disponible|transporte propio|a las ordenes/.test(normalizado);
   const excluido=/cadeteria|delivery|reparto|repartidor|documentos|paqueteria|mensajeria|chofer|conductor|oferta laboral/.test(normalizado);
-  return urgente&&clienteBusca&&flete&&mercaderia&&!ofrece&&!excluido&&(!platform||r.plataforma===platform)&&(!status||r.estado===status)&&t.includes(q);
+  return urgente&&clienteBusca&&flete&&!ofrece&&!excluido&&(!platform||r.plataforma===platform)&&(!status||r.estado===status)&&t.includes(q);
  });
  document.getElementById("total").textContent=filtered.length+" pedidos urgentes de fletes";
  const container=document.getElementById("opportunities");
@@ -300,7 +300,7 @@ db.auth.getSession().then(({data})=>{
 });
 </script>
 <script>
-if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(err => console.warn("No se pudo registrar el modo instalable:", err))); }
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(err => console.warn("No se pudo registrar el modo instalable:", err))); }
 </script>
 </body>
 </html>
