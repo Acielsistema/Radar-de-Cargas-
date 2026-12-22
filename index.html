@@ -5,9 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#102c46">
-<link rel="manifest" href="/manifest.json">
-<link rel="icon" type="image/jpeg" sizes="192x192" href="/radar-icon.jpg">
-<link rel="apple-touch-icon" href="/radar-icon.jpg">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/jpeg" sizes="192x192" href="./radar-icon.jpg">
+<link rel="apple-touch-icon" href="./radar-icon.jpg">
 <title>Radar de Cargas</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -101,7 +101,8 @@ label{font-weight:bold;font-size:14px}
 </div>
 
 <div class="card">
-<h3>Empresas que necesitan transporte</h3><p class="small">Prioridad: contratos y servicios recurrentes. Verifica vigencia y contacto en la publicación original.</p>
+<h3>Empresas y oportunidades</h3><p class="small">Prioridad: contratos y servicios recurrentes. Verifica vigencia y contacto en la publicación original.</p>
+<select id="categoryFilter" onchange="render()"><option value="">Todas las oportunidades</option><option value="prospecto">Empresas para contactar</option><option value="solicitud">Solicitudes detectadas</option></select>
 <input id="search" placeholder="Buscar..." oninput="render()">
 <select id="filter" onchange="render()">
 <option value="">Todas las plataformas</option>
@@ -234,7 +235,8 @@ function render(){
   const clienteBusca=/necesito|necesitamos|busco|buscamos|preciso|precisamos|se necesita|se busca|requiero|contratar|alguien que|quien me puede/.test(normalizado);
   const ofrece=/ofrezco|ofrecemos|realizo|realizamos|hago fletes|hacemos fletes|servicio de flete|servicios de flete|fletes disponibles|fletero disponible|camioneta disponible|transporte propio|a las ordenes/.test(normalizado);
   const excluido=/cadeteria|delivery|reparto|repartidor|documentos|paqueteria|mensajeria|chofer|conductor|oferta laboral/.test(normalizado);
-  return (!platform||r.plataforma===platform)&&(!status||r.estado===status)&&t.includes(q);
+  const category=document.getElementById("categoryFilter").value; const prospect=r.notas==="PROSPECTO";
+  return (!category||(category==="prospecto"?prospect:!prospect))&&(!platform||r.plataforma===platform)&&(!status||r.estado===status)&&t.includes(q);
  });
  document.getElementById("total").textContent=filtered.length+" oportunidades empresariales";
  const container=document.getElementById("opportunities");
@@ -245,6 +247,8 @@ function render(){
   const title=document.createElement("h3");
   title.textContent=r.titulo;
   card.appendChild(title);
+  if(r.notas==="PROSPECTO"){const tag=document.createElement("p");tag.textContent="EMPRESA PARA CONTACTAR · Demanda no confirmada";tag.style.color="#946200";tag.style.fontWeight="bold";card.appendChild(tag);}
+  else {const tag=document.createElement("p");tag.textContent="Solicitud detectada · verificar vigencia";tag.className="small";card.appendChild(tag);}
   const info=document.createElement("p");
   info.textContent=r.plataforma+" · "+(r.ubicacion||"Sin ubicación")+" · "+r.estado;
   card.appendChild(info);
@@ -264,6 +268,8 @@ function render(){
    contact.appendChild(a);
   }else{contact.textContent="Contacto no disponible";}
   card.appendChild(contact);
+  if(r.telefono){const p=document.createElement("p");const a=document.createElement("a");a.href="tel:"+r.telefono.replace(/[^+0-9]/g,"");a.textContent="Llamar: "+r.telefono;p.appendChild(a);card.appendChild(p);}
+  if(r.telefono&&!r.enlace_whatsapp){const p=document.createElement("p");const a=document.createElement("a");a.href="https://wa.me/598"+r.telefono.replace(/\D/g,"").replace(/^598/,"").replace(/^0/,"");a.target="_blank";a.textContent="Consultar por WhatsApp (si está disponible)";p.appendChild(a);card.appendChild(p);}
   if(r.enlace_publicacion){
    const a=document.createElement("a");
    a.href=r.enlace_publicacion;a.target="_blank";a.textContent="Ver publicación original";
