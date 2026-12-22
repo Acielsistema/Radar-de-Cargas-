@@ -169,6 +169,7 @@ async function buscarPedidosUrgentes(){
  const nuevos=Number(data?.nuevos_guardados||0);
  if(msg)msg.textContent=(data?.mensaje||"Búsqueda finalizada.")+" Encontrados: "+encontrados+". Nuevos guardados: "+nuevos+". Fuentes: "+((data?.fuentes||[]).join(", ")||"Google Noticias RSS")+".";
 
+ if(msg && data?.diagnostico){const d=data.diagnostico;msg.textContent+=" Consultas: "+d.consultas+"; respuestas: "+d.respuestas+"; publicaciones recibidas: "+d.recibidos+"; descartadas por criterios: "+d.descartados+".";}
  await loadRecords();
 }
 
