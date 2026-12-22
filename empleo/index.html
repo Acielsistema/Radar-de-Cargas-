@@ -43,7 +43,7 @@ main{width:100%;max-width:760px;margin:0 auto;padding:16px 12px 40px;overflow-x:
 <input id="cvFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
 <button class="btn secondary full" id="uploadCv">Agregar currículum</button>
 <p class="hint" id="cvStatus">Inicia sesión para guardar tu archivo de forma privada.</p><div class="result" style="margin-top:12px"><strong>Áreas profesionales detectadas</strong><p id="detectedStatus">Al cargar tu currículum, identificaremos automáticamente los empleos compatibles.</p><div id="detectedAreas" class="chips"></div></div>
-</section><section class="panel"><h3>Configurar búsqueda</h3>
+</section><section class="panel"><h3>Prioridades profesionales</h3><p class="hint">Modo de alta remuneración · Montevideo. Se priorizan coincidencias con tu CV y salarios publicados; los salarios desconocidos no se estiman.</p><div class="chips"><span class="chip">Comercio exterior</span><span class="chip">Logística</span><span class="chip">Supply Chain</span><span class="chip">Compras</span><span class="chip">Procesos</span><span class="chip">Control de gestión</span></div><p class="hint">Objetivo: $100.000 UYU o más por mes. La puntuación es orientativa, no una probabilidad de contratación.</p><label class="field"><input id="daily" type="checkbox" style="width:auto" checked> Buscar automáticamente una vez al día al abrir la app</label><p class="hint" id="dailyStatus"></p></section><section class="panel"><h3>Configurar búsqueda</h3>
 <label class="field" for="terms">Cargo o palabra clave adicional (opcional)</label><input id="terms" value="" placeholder="Ej. jefe de servicio, médico de guardia, programador">
 <div class="row"><div><label class="field" for="place">Ubicación</label><input id="place" value="Montevideo, Uruguay"></div><div><label class="field" for="seniority">Experiencia</label><select id="seniority"><option value="">Todos los niveles</option><option>Junior</option><option>Sin experiencia</option><option>Semi senior</option><option>Senior</option></select></div></div>
 <button class="btn full" id="search">⌕ Buscar ofertas públicas recientes</button>
@@ -126,7 +126,7 @@ function expandedLinks(){
 function drawOffers(){
  const box=$('liveResults');
  if(!offers.length){box.innerHTML='<div class="empty">No se recuperaron vacantes automáticamente. Puedes abrir las búsquedas ampliadas por especialidad que aparecen debajo.</div>'+expandedLinks();return}
- box.innerHTML=offers.map(o=>'<article class="result"><strong>'+esc(o.titulo)+'</strong><p>'+esc(o.ubicacion||'Uruguay')+' · '+esc(o.fuente||'Fuente pública')+'</p>'+(o.coincidencias?.length?'<p>Coincide con tu CV: '+esc(o.coincidencias.join(', '))+'</p>':'')+'<p>'+esc((o.descripcion||'').slice(0,350))+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Ver oferta original ↗</a></article>').join('')+expandedLinks();
+ box.innerHTML=offers.map(o=>'<article class="result"><strong>'+esc(o.titulo)+'</strong><p>'+ (o.salario_publicado?'Salario publicado: $ '+esc(Number(o.salario_publicado).toLocaleString('es-UY'))+' UYU (verificar período)':'Salario no publicado')+' · Puntaje: '+esc(o.puntaje_coincidencia||0)+'</p><p>'+esc(o.ubicacion||'Uruguay')+' · '+esc(o.fuente||'Fuente pública')+'</p>'+(o.coincidencias?.length?'<p>Coincide con tu CV: '+esc(o.coincidencias.join(', '))+'</p>':'')+'<p>'+esc((o.descripcion||'').slice(0,350))+'</p><a href="'+esc(o.url)+'" target="_blank" rel="noopener">Ver oferta original ↗</a></article>').join('')+expandedLinks();
 }
 async function loadOffers(){
  if(!currentUser)return;
@@ -183,6 +183,8 @@ $('search').addEventListener('click',async()=> {
   return {...o,coincidencias:[...new Set(matched)],puntaje_coincidencia:(o.puntaje_coincidencia||0)+matched.length*12};
  }).sort((a,b)=>b.puntaje_coincidencia-a.puntaje_coincidencia);
  drawOffers();
+ localStorage.setItem('radarEmpleoLastSearch',new Date().toDateString());
+ $('dailyStatus').textContent='Última búsqueda: '+new Date().toLocaleString('es-UY');
  $('accountStatus').textContent=data.mensaje||'Búsqueda terminada.';
  $('detectedStatus').textContent=data.nota||'Abre cada publicación para confirmar los detalles.';
  $('liveResults').scrollIntoView({behavior:'smooth',block:'start'});
@@ -296,6 +298,14 @@ $('uploadCv').addEventListener('click',async()=>{
  cvPath=path;cvFileName=file.name;analyzeCvProfile();$('cvStatus').textContent='Currículum guardado de forma privada y analizado localmente: '+file.name;
 });
 
-renderPlatforms();drawSaved();refreshSession();
+$('daily').checked=localStorage.getItem('radarEmpleoDaily')!=='off';
+$('daily').addEventListener('change',()=>localStorage.setItem('radarEmpleoDaily',$('daily').checked?'on':'off'));
+async function startRadar(){
+ await refreshSession();
+ const last=localStorage.getItem('radarEmpleoLastSearch');
+ $('dailyStatus').textContent=last?'Última búsqueda: '+last:'Sin búsqueda diaria registrada.';
+ if($('daily').checked&&cvText&&last!==new Date().toDateString())$('search').click();
+}
+renderPlatforms();drawSaved();startRadar().catch(e=>{$('dailyStatus').textContent='No se pudo iniciar la búsqueda automática.'});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
