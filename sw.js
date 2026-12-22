@@ -1,4 +1,4 @@
-const CACHE_NAME = "radar-empresas-v3";
+const CACHE_NAME = "radar-empresas-v4";
 const APP_FILES = ["./", "./manifest.json", "./radar-icon.jpg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
@@ -12,5 +12,5 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  event.respondWith(fetch(event.request).catch(() => caches.match(event.request).then(hit => hit || caches.match("./"))));
+  event.respondWith(fetch(event.request).catch(() => caches.match(event.request).then(hit => hit || caches.match("./")));
 });
