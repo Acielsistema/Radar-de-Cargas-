@@ -1,4 +1,4 @@
-const CACHE_NAME = "radar-empresas-v4";
+const CACHE_NAME = "radar-panel-v5";
 const APP_FILES = ["./", "./manifest.json", "./radar-icon.jpg"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));
