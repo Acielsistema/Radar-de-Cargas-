@@ -52,7 +52,7 @@ main{width:100%;max-width:760px;margin:0 auto;padding:16px 12px 40px;overflow-x:
 
 <section class="panel" id="questionPanel"><h3>Compatibilidad y datos que faltan</h3><p class="hint">Selecciona una oferta para comparar sus requisitos con el texto de tu currículum. Solo se preguntará por requisitos detectados que no aparezcan en el documento. El archivo se procesa en tu navegador.</p><div id="questionStatus" class="empty">Agrega tu currículum y ejecuta una búsqueda para analizar ofertas.</div><div id="questions"></div></section>
 <section class="panel"><h3>Fuentes de empleo</h3><div class="platforms" id="platforms"></div></section>
-<section class="panel"><h3>Ofertas encontradas automáticamente</h3><div id="liveResults" class="results"><div class="empty">Selecciona una profesión y pulsa Buscar. No necesitas iniciar sesión para buscar.</div></div></section>
+<section class="panel"><h3>Ofertas encontradas automáticamente</h3><p class="hint" id="publicStatus">Consultando el radar diario…</p><div id="liveResults" class="results"><div class="empty">Selecciona una profesión y pulsa Buscar. No necesitas iniciar sesión para buscar.</div></div></section>
 <section class="panel"><h3>Mis ofertas guardadas <span id="count" style="color:var(--mint)">(0)</span></h3><div id="saved" class="results"><div class="empty">Todavía no guardaste ofertas. Guarda aquí los enlaces que quieras revisar.</div></div></section>
 <section class="panel"><h3>Guardar una oferta encontrada</h3><label class="field" for="jobtitle">Nombre del puesto</label><input id="jobtitle" placeholder="Ej. Analista de Importaciones"><label class="field" for="joburl">Enlace de la publicación</label><input id="joburl" type="url" placeholder="https://..."><button class="btn secondary full" id="save">＋ Guardar oferta</button></section>
 <footer>Radar de Empleo · Herramienta personal de búsqueda.<br>Las fuentes pueden cambiar sus resultados, exigir cuenta o limitar el acceso automatizado. Verifica siempre que la vacante siga abierta.</footer>
@@ -306,6 +306,16 @@ async function startRadar(){
  $('dailyStatus').textContent=last?'Última búsqueda: '+last:'Sin búsqueda diaria registrada.';
  if($('daily').checked&&cvText&&last!==new Date().toDateString())$('search').click();
 }
-renderPlatforms();drawSaved();startRadar().catch(e=>{$('dailyStatus').textContent='No se pudo iniciar la búsqueda automática.'});
+async function loadPublicRadar(){
+ try{
+ const res=await fetch('./ofertas-publicas.json?dia='+new Date().toISOString().slice(0,10),{cache:'no-store'});
+ if(!res.ok)throw Error('sin resultados');
+ const data=await res.json();
+ if(!data.actualizado_en)throw Error('sin fecha');
+ $('publicStatus').textContent='Radar diario: última actualización '+new Date(data.actualizado_en).toLocaleString('es-UY')+'. Resultados públicos generales; verifica vigencia y salario.';
+ if(!offers.length&&Array.isArray(data.ofertas)){offers=data.ofertas;drawOffers();}
+ }catch{$('publicStatus').textContent='La búsqueda diaria aún no tiene resultados publicados. Puedes buscar manualmente.'}
+}
+renderPlatforms();drawSaved();loadPublicRadar();startRadar().catch(e=>{$('dailyStatus').textContent='No se pudo iniciar la búsqueda automática.'});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
