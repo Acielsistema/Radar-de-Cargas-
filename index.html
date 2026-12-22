@@ -28,6 +28,9 @@ button{padding:12px 15px;border:0;border-radius:7px;background:#1769aa;color:whi
 .hidden{display:none}
 a{color:#1266a5}
 label{font-weight:bold;font-size:14px}
+
+header{background:linear-gradient(125deg,#102c46,#164d73);padding:24px 18px}header h2{margin:0;font-size:26px}header p{margin:7px 0 0;color:#d4e8fa;font-size:14px}
+.card{border:1px solid #dce5ef}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat{background:#f0f6fc;border-radius:10px;padding:12px 8px;text-align:center}.stat strong{display:block;font-size:24px;color:#164d73}.stat span{font-size:12px;color:#41576d}.tag{display:inline-block;background:#e8f1ff;color:#17558c;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:bold}.tag.prospect{background:#fff2d8;color:#855500}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.actions a{display:inline-block;padding:9px 12px;border-radius:8px;background:#e8f1ff;text-decoration:none;font-weight:bold;font-size:14px}.opp h3{margin:8px 0}.opp p{margin:8px 0}.empty{padding:18px;text-align:center;color:#53677c;background:white;border-radius:12px}.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.filters input{grid-column:1/-1}.filters select,.filters input{margin:0}.hidden{display:none!important}
 </style>
 </head>
 <body>
@@ -52,12 +55,13 @@ label{font-weight:bold;font-size:14px}
 <div class="card">
 <div class="row">
 <button onclick="showForm()">+ Nueva oportunidad</button>
-<button class="green" onclick="buscarPedidosUrgentes()">Buscar empresas ahora</button>
+<button class="green" onclick="buscarPedidosUrgentes()">Buscar solicitudes ahora</button>
 <button class="gray" onclick="logout()">Cerrar sesión</button>
-<p id="scanMessage" class="small">La búsqueda automática se ejecuta al iniciar sesión.</p>
+<p id="scanMessage" class="small">Pulsa Buscar solicitudes ahora para consultar nuevas solicitudes públicas.</p>
 </div>
-<h3>Panel de oportunidades</h3>
-<p id="total">Cargando...</p>
+<h3>Panel empresarial</h3>
+<div class="stats"><div class="stat"><strong id="countRequests">0</strong><span>Solicitudes</span></div><div class="stat"><strong id="countProspects">0</strong><span>Prospectos</span></div><div class="stat"><strong id="countContacted">0</strong><span>En gestión</span></div></div>
+<p id="total" class="small">Cargando...</p>
 </div>
 
 <div id="form" class="card hidden">
@@ -103,13 +107,13 @@ label{font-weight:bold;font-size:14px}
 <div class="card">
 <h3>Empresas y oportunidades</h3><p class="small">Prioridad: contratos y servicios recurrentes. Verifica vigencia y contacto en la publicación original.</p>
 <select id="categoryFilter" onchange="render()"><option value="">Todas las oportunidades</option><option value="prospecto">Empresas para contactar</option><option value="solicitud">Solicitudes detectadas</option></select>
-<input id="search" placeholder="Buscar..." oninput="render()">
+<div class="filters"><input id="search" placeholder="Buscar empresa o carga..." oninput="render()">
 <select id="filter" onchange="render()">
 <option value="">Todas las plataformas</option>
 <option>Facebook</option>
 <option>Instagram</option>
 <option>LinkedIn</option>
-<option>Otra</option>
+<option>Web</option><option>Otra</option>
 </select>
 <select id="statusFilter" onchange="render()">
 <option value="">Todos los estados</option>
@@ -118,7 +122,7 @@ label{font-weight:bold;font-size:14px}
 <option>Negociando</option>
 <option>Contratada</option>
 <option>Descartada</option>
-</select>
+</select></div>
 </div>
 <div id="opportunities"></div>
 </section>
@@ -150,7 +154,7 @@ async function checkUser(user){
  document.getElementById("login").classList.add("hidden");
  document.getElementById("app").classList.remove("hidden");
  await loadRecords();
- await buscarPedidosUrgentes();
+ /* Búsqueda manual para evitar consultas repetidas al abrir. */
 }
 
 async function logout(){
@@ -164,8 +168,9 @@ function hideForm(){document.getElementById("form").classList.add("hidden");}
 async function buscarPedidosUrgentes(){
  const msg=document.getElementById("scanMessage");
  if(msg)msg.textContent="Buscando oportunidades empresariales públicas...";
- const {data,error}=await db.functions.invoke("buscar-oportunidades",{body:{}});
- if(error){if(msg)msg.textContent="No se pudo completar la búsqueda: "+error.message;return;}
+ let data,error;
+ try {({data,error}=await db.functions.invoke("buscar-oportunidades",{body:{}}));} catch(e){error=e;}
+ if(error){if(msg)msg.textContent="No se pudo completar la búsqueda: "+error.message+". Los prospectos guardados siguen disponibles.";return;}
  const encontrados=Number(data?.encontrados||0);
  const nuevos=Number(data?.nuevos_guardados||0);
  if(msg)msg.textContent=(data?.mensaje||"Búsqueda finalizada.")+" Encontrados: "+encontrados+". Nuevos guardados: "+nuevos+". Fuentes: "+((data?.fuentes||[]).join(", ")||"Búsqueda web")+".";
@@ -226,6 +231,9 @@ function render(){
  const q=document.getElementById("search").value.toLowerCase();
  const platform=document.getElementById("filter").value;
  const status=document.getElementById("statusFilter").value;
+ document.getElementById("countRequests").textContent=records.filter(r=>!(r.notas||"").startsWith("PROSPECTO")).length;
+ document.getElementById("countProspects").textContent=records.filter(r=>(r.notas||"").startsWith("PROSPECTO")).length;
+ document.getElementById("countContacted").textContent=records.filter(r=>["Contactada","Negociando","Contratada"].includes(r.estado)).length;
  const filtered=records.filter(r=>{
   const t=(r.titulo+" "+(r.descripcion||"")+" "+(r.tipo_carga||"")).toLowerCase();
   const normalizado=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
@@ -235,20 +243,21 @@ function render(){
   const clienteBusca=/necesito|necesitamos|busco|buscamos|preciso|precisamos|se necesita|se busca|requiero|contratar|alguien que|quien me puede/.test(normalizado);
   const ofrece=/ofrezco|ofrecemos|realizo|realizamos|hago fletes|hacemos fletes|servicio de flete|servicios de flete|fletes disponibles|fletero disponible|camioneta disponible|transporte propio|a las ordenes/.test(normalizado);
   const excluido=/cadeteria|delivery|reparto|repartidor|documentos|paqueteria|mensajeria|chofer|conductor|oferta laboral/.test(normalizado);
-  const category=document.getElementById("categoryFilter").value; const prospect=r.notas==="PROSPECTO";
+  const category=document.getElementById("categoryFilter").value; const prospect=(r.notas||"").startsWith("PROSPECTO");
   return (!category||(category==="prospecto"?prospect:!prospect))&&(!platform||r.plataforma===platform)&&(!status||r.estado===status)&&t.includes(q);
  });
  document.getElementById("total").textContent=filtered.length+" oportunidades empresariales";
  const container=document.getElementById("opportunities");
  container.innerHTML="";
+ if(!filtered.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No hay resultados con estos filtros. Prueba otra categoría o realiza una búsqueda.";container.appendChild(empty);}
  filtered.forEach(r=>{
   const card=document.createElement("div");
-  card.className="card";
+  card.className="card opp";
   const title=document.createElement("h3");
   title.textContent=r.titulo;
   card.appendChild(title);
-  if(r.notas==="PROSPECTO"){const tag=document.createElement("p");tag.textContent="EMPRESA PARA CONTACTAR · Demanda no confirmada";tag.style.color="#946200";tag.style.fontWeight="bold";card.appendChild(tag);}
-  else {const tag=document.createElement("p");tag.textContent="Solicitud detectada · verificar vigencia";tag.className="small";card.appendChild(tag);}
+  if((r.notas||"").startsWith("PROSPECTO")){const tag=document.createElement("p");tag.textContent="Empresa para contactar · Demanda no confirmada";tag.className="tag prospect";card.appendChild(tag);}
+  else {const tag=document.createElement("p");tag.textContent="Solicitud detectada · verificar vigencia";tag.className="tag";card.appendChild(tag);}
   const info=document.createElement("p");
   info.textContent=r.plataforma+" · "+(r.ubicacion||"Sin ubicación")+" · "+r.estado;
   card.appendChild(info);
@@ -257,14 +266,14 @@ function render(){
   card.appendChild(desc);
   if(r.tipo_carga)card.append("Carga: "+r.tipo_carga);
   if(r.peso_kg)card.append(" · "+r.peso_kg+" kg");
-  const contact=document.createElement("p");
+  const contact=document.createElement("div");contact.className="actions";
   if(r.enlace_whatsapp){
    const a=document.createElement("a");
-   a.href=r.enlace_whatsapp;a.target="_blank";a.textContent="Contactar por WhatsApp";
+   a.href=r.enlace_whatsapp;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Contactar por WhatsApp";
    contact.appendChild(a);
   }else if(r.enlace_publicacion){
    const a=document.createElement("a");
-   a.href=r.enlace_publicacion;a.target="_blank";a.textContent="Ver publicación para contactar";
+   a.href=r.enlace_publicacion;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ver publicación para contactar";
    contact.appendChild(a);
   }else{contact.textContent="Contacto no disponible";}
   card.appendChild(contact);
@@ -272,9 +281,11 @@ function render(){
   if(r.telefono&&!r.enlace_whatsapp){const p=document.createElement("p");const a=document.createElement("a");a.href="https://wa.me/598"+r.telefono.replace(/\D/g,"").replace(/^598/,"").replace(/^0/,"");a.target="_blank";a.textContent="Consultar por WhatsApp (si está disponible)";p.appendChild(a);card.appendChild(p);}
   if(r.enlace_publicacion){
    const a=document.createElement("a");
-   a.href=r.enlace_publicacion;a.target="_blank";a.textContent="Ver publicación original";
-   card.appendChild(a);
+   a.href=r.enlace_publicacion;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Ver fuente";
+   const p=document.createElement("div");p.className="actions";p.appendChild(a);card.appendChild(p);
   }
+  const note=document.createElement("textarea");note.placeholder="Notas de seguimiento: contacto, respuesta, próxima llamada";note.value=(r.notas||"").startsWith("PROSPECTO")?(r.notas||"").slice(9).trim():(r.notas||"");note.rows=2;card.appendChild(note);
+  const save=document.createElement("button");save.textContent="Guardar notas";save.onclick=async()=>{const value=note.value.trim();const {error}=await db.from("oportunidades").update({notas:(r.notas||"").startsWith("PROSPECTO")?"PROSPECTO\n"+value:value}).eq("id",r.id);if(error){alert(error.message);return;}await loadRecords();};card.appendChild(save);
   const select=document.createElement("select");
   ["Nueva","Contactada","Negociando","Contratada","Descartada"].forEach(s=>{
    const o=document.createElement("option");
