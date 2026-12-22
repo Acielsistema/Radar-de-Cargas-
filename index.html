@@ -183,7 +183,7 @@ async function saveOpportunity(){
  let titulo=document.getElementById("titulo").value.trim();
  const descripcion=document.getElementById("descripcion").value.trim();
  const texto=(titulo+" "+descripcion).toLowerCase();
- const normalizado=texto.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+ const normalizado=texto.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const urgente=/urgente|hoy|ahora|inmediato|inmediata|para ya|lo antes posible|cuanto antes|emergencia/.test(normalizado);
  const flete=/flete|transporte|camioneta|camion|traslado|trasladar|transportar/.test(normalizado);
  const mercaderia=/mercaderia|carga|productos|muebles|bultos|materiales|mercancia|maquinaria|pallets|electrodomesticos/.test(normalizado);
@@ -227,14 +227,14 @@ function render(){
  const status=document.getElementById("statusFilter").value;
  const filtered=records.filter(r=>{
   const t=(r.titulo+" "+(r.descripcion||"")+" "+(r.tipo_carga||"")).toLowerCase();
-  const normalizado=t.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+  const normalizado=t.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   const urgente=/urgente|hoy|ahora|inmediato|inmediata|para ya|lo antes posible|cuanto antes|emergencia/.test(normalizado);
   const flete=/flete|transporte|camioneta|camion|traslado|trasladar|transportar/.test(normalizado);
   const mercaderia=/mercaderia|carga|productos|muebles|bultos|materiales|mercancia|maquinaria|pallets|electrodomesticos/.test(normalizado);
   const clienteBusca=/necesito|necesitamos|busco|buscamos|preciso|precisamos|se necesita|se busca|requiero|contratar|alguien que|quien me puede/.test(normalizado);
   const ofrece=/ofrezco|ofrecemos|realizo|realizamos|hago fletes|hacemos fletes|servicio de flete|servicios de flete|fletes disponibles|fletero disponible|camioneta disponible|transporte propio|a las ordenes/.test(normalizado);
   const excluido=/cadeteria|delivery|reparto|repartidor|documentos|paqueteria|mensajeria|chofer|conductor|oferta laboral/.test(normalizado);
-  return urgente&&clienteBusca&&flete&&!ofrece&&!excluido&&(!platform||r.plataforma===platform)&&(!status||r.estado===status)&&t.includes(q);
+  return (!platform||r.plataforma===platform)&&(!status||r.estado===status)&&t.includes(q);
  });
  document.getElementById("total").textContent=filtered.length+" pedidos urgentes de fletes";
  const container=document.getElementById("opportunities");
