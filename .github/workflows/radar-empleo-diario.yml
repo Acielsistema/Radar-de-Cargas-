@@ -1,0 +1,31 @@
+name: Radar empleo diario
+on:
+  schedule:
+    - cron: '0 11 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Buscar ofertas públicas
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, datetime
+          url='https://jqjxebjhtyjpyscuiitu.supabase.co/functions/v1/buscar-empleos'
+          payload=json.dumps({'especialidades':['Comercio exterior y aduanas','Logística y transporte','Compras y abastecimiento','Administración y operaciones','Ingeniería','Análisis de datos'],'ubicacion':'Montevideo, Uruguay','terminos_cv':['comercio exterior','logistica','importaciones','exportaciones','procesos','compras','operaciones']}).encode()
+          req=urllib.request.Request(url,data=payload,headers={'Content-Type':'application/json','apikey':'sb_publishable_kcgEGP1AG5trN2J8wUJQaQ_1Co5nLFU'})
+          with urllib.request.urlopen(req,timeout=150) as response: data=json.load(response)
+          if not data.get('correcto') or not data.get('ofertas'): raise RuntimeError('Sin resultados; se conserva la búsqueda anterior')
+          data['actualizado_en']=datetime.datetime.now(datetime.timezone.utc).isoformat()
+          with open('empleo/ofertas-publicas.json','w',encoding='utf-8') as f: json.dump(data,f,ensure_ascii=False)
+          PY
+      - name: Publicar resultados
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add empleo/ofertas-publicas.json
+          git diff --cached --quiet || git commit -m 'Actualizar ofertas públicas de empleo'
+          git push
